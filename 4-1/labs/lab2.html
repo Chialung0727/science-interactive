@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>數位實驗室 2｜庫侖定律變因與數據探究實驗室（動態演示版）</title>
+  <style>
+    :root { --bg:#f7f5f0; --card:#ffffff; --text:#171717; --muted:#5c5c5c; --line:#d8d4cb; --accent:#d35230; --accent-bg:#fdf2ee; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:18px; background:var(--bg); color:var(--text); font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
+    .wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+    header { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    h1 { margin:0; font-size:23px; }
+    .sub { color:var(--muted); font-size:15px; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1.18fr 1fr; gap:14px; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px; }
+    .tabs { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    button { font:inherit; padding:8px 13px; border-radius:10px; border:2px solid var(--line); background:#fff; cursor:pointer; font-weight:700; font-size:14px; transition:border-color 140ms, background 140ms; }
+    button:hover:not(:disabled) { border-color:var(--accent); }
+    button:disabled { opacity:0.42; cursor:not-allowed; }
+    button.active { border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+    button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    button.demo-btn { background:#f8fafc; border-color:#94a3b8; color:#0f172a; }
+    button.demo-btn.playing { background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
+    .var-box { background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:9px 13px; font-size:14.5px; line-height:1.48; margin-bottom:10px; }
+    .slider-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0; font-weight:700; font-size:15px; }
+    .slider-row input[type="range"] { flex:1; accent-color:var(--accent); cursor:pointer; }
+    .readout { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:10px 0; }
+    .r-box { background:var(--accent-bg); border:1.5px solid var(--accent); border-radius:12px; padding:8px 11px; }
+    .r-lbl { font-size:12.5px; color:var(--muted); }
+    .r-val { font-size:19px; font-weight:700; color:var(--accent); margin-top:2px; }
+    svg { width:100%; height:auto; display:block; background:#fff; border:1.5px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:14px; }
+    th, td { border:1px solid var(--line); padding:6px 8px; text-align:center; }
+    th { background:#171717; color:#fff; }
+    .demo-bar { background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:10px; }
+    .demo-bar-title { font-size:13px; font-weight:700; color:var(--muted); margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>數位實驗室 2｜庫侖定律變因與數據探究實驗室</h1>
+        <div class="sub">5E 探究實驗室：透過動態演示與雙側彈簧測力計，直觀看見電量與距離如何改變靜電力！</div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" id="btn-speed">速度：1× 標準</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="tabs">
+          <button type="button" class="active" data-mode="A">實驗 A｜電量影響（固定 r＝2）</button>
+          <button type="button" data-mode="B">實驗 B｜距離影響（固定 +2Q, −2Q）</button>
+        </div>
+
+        <div class="var-box" id="var-banner">
+          <strong>【實驗 A 變因設計】</strong>操縱變因：兩球電量 q₁、q₂ ｜ 控制變因：球心距離 r＝2（已鎖定） ｜ 應變變因：靜電力大小 F
+        </div>
+
+        <svg id="lab-svg" viewBox="0 0 640 250" role="img" aria-label="庫侖靜電力與雙側彈簧測力計動態模擬畫布">
+          <rect x="0" y="0" width="640" height="250" fill="#ffffff"/>
+          <!-- Left & Right Spring Anchors (Dynamometers) -->
+          <rect x="16" y="74" width="12" height="84" rx="3" fill="#334155"/>
+          <rect x="612" y="74" width="12" height="84" rx="3" fill="#334155"/>
+          <path id="spring-left" d="" fill="none" stroke="#64748b" stroke-width="2.5"/>
+          <path id="spring-right" d="" fill="none" stroke="#64748b" stroke-width="2.5"/>
+          <text id="dyn-left-lbl" x="78" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">F乙→甲 = 36</text>
+          <text id="dyn-right-lbl" x="562" y="64" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">F甲→乙 = 36</text>
+
+          <!-- Animated Electric Field Lines -->
+          <g id="field-lines"></g>
+
+          <!-- Force Arrows -->
+          <g id="arrow-left"></g>
+          <g id="arrow-right"></g>
+
+          <!-- Charge Halos -->
+          <circle id="halo1" cx="220" cy="116" r="40" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+          <circle id="halo2" cx="420" cy="116" r="40" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 4" opacity="0.45"/>
+
+          <!-- Balls -->
+          <circle id="ball1" cx="220" cy="116" r="30" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+          <text id="lbl1" x="220" y="123" text-anchor="middle" font-size="19" font-weight="700" fill="#171717">+2Q</text>
+          <circle id="ball2" cx="420" cy="116" r="30" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+          <text id="lbl2" x="420" y="123" text-anchor="middle" font-size="19" font-weight="700" fill="#171717">−2Q</text>
+
+          <!-- Distance bar -->
+          <line x1="40" y1="200" x2="600" y2="200" stroke="#e5e7eb" stroke-width="2"/>
+          <line id="dist-line" x1="220" y1="190" x2="420" y2="190" stroke="#5c5c5c" stroke-width="2.5"/>
+          <text id="dist-lbl" x="320" y="226" text-anchor="middle" font-size="15.5" font-weight="700" fill="#171717">距離 r ＝ 2 單位</text>
+        </svg>
+
+        <div style="margin-top:8px;">
+          <label class="slider-row">甲球電量 q₁：<input id="sl-q1" type="range" min="-4" max="4" step="1" value="2"><span id="val-q1" style="min-width:68px;text-align:right;">+2 Q</span></label>
+          <label class="slider-row">乙球電量 q₂：<input id="sl-q2" type="range" min="-4" max="4" step="1" value="-2"><span id="val-q2" style="min-width:68px;text-align:right;">−2 Q</span></label>
+          <label class="slider-row">球心距離 r：<input id="sl-r" type="range" min="1" max="4" step="1" value="2"><span id="val-r" style="min-width:68px;text-align:right;">2 單位</span></label>
+        </div>
+
+        <div class="readout">
+          <div class="r-box"><div class="r-lbl">甲、乙兩側測力計讀數 F</div><div class="r-val" id="out-f">36.0 單位</div></div>
+          <div class="r-box"><div class="r-lbl">作用力性質</div><div class="r-val" id="out-type" style="color:#171717;">互相吸引</div></div>
+          <div class="r-box" style="background:#f8fafc;border-color:#cbd5e1;"><div class="r-lbl">兩球受力比較</div><div class="r-val" style="color:#171717;font-size:16px;">永遠大小相等</div></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="primary" id="btn-log" style="flex:1;">記錄此筆數據至實驗表</button>
+          <button type="button" class="demo-btn" id="btn-release">▶ 釋放兩球觀察受力運動</button>
+          <button type="button" id="btn-clear">清除數據</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">實驗數據紀錄表與即時趨勢曲線</h3>
+        <svg id="chart-svg" viewBox="0 0 460 195" role="img" aria-label="實驗數據動態趨勢圖">
+          <rect x="0" y="0" width="460" height="195" fill="#ffffff"/>
+          <line x1="55" y1="20" x2="55" y2="155" stroke="#171717" stroke-width="2"/>
+          <line x1="55" y1="155" x2="435" y2="155" stroke="#171717" stroke-width="2"/>
+          <text x="22" y="90" text-anchor="middle" font-size="13" fill="#5c5c5c">力 F</text>
+          <text id="chart-x-lbl" x="245" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#171717">電量乘積 |q₁ × q₂|</text>
+          <path id="chart-curve" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <g id="chart-points"></g>
+        </svg>
+
+        <table>
+          <thead>
+            <tr><th>實驗</th><th>q₁</th><th>q₂</th><th>|q₁×q₂|</th><th>距離 r</th><th>靜電力 F</th><th>性質</th></tr>
+          </thead>
+          <tbody id="tbl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    let mode = 'A';
+    const records = [];
+    const slQ1 = document.getElementById('sl-q1');
+    const slQ2 = document.getElementById('sl-q2');
+    const slR = document.getElementById('sl-r');
+    const valQ1 = document.getElementById('val-q1');
+    const valQ2 = document.getElementById('val-q2');
+    const valR = document.getElementById('val-r');
+    const outF = document.getElementById('out-f');
+    const outType = document.getElementById('out-type');
+    const varBanner = document.getElementById('var-banner');
+    const ball1 = document.getElementById('ball1');
+    const ball2 = document.getElementById('ball2');
+    const halo1 = document.getElementById('halo1');
+    const halo2 = document.getElementById('halo2');
+    const lbl1 = document.getElementById('lbl1');
+    const lbl2 = document.getElementById('lbl2');
+    const distLine = document.getElementById('dist-line');
+    const distLbl = document.getElementById('dist-lbl');
+    const arrowLeft = document.getElementById('arrow-left');
+    const arrowRight = document.getElementById('arrow-right');
+    const springLeft = document.getElementById('spring-left');
+    const springRight = document.getElementById('spring-right');
+    const dynLeftLbl = document.getElementById('dyn-left-lbl');
+    const dynRightLbl = document.getElementById('dyn-right-lbl');
+    const fieldLines = document.getElementById('field-lines');
+    const tblBody = document.getElementById('tbl-body');
+    const chartPoints = document.getElementById('chart-points');
+    const chartCurve = document.getElementById('chart-curve');
+    const chartXLbl = document.getElementById('chart-x-lbl');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let speedMul = 1;
+
+    // Smoothly interpolated visual state
+    const vis = {
+      q1: 2, q2: -2, r: 2,
+      targetR: 2,
+      curHalfSpan: 136, targetHalfSpan: 136,
+      curF: 36, targetF: 36,
+      phase: 0,
+      releasing: false, releaseT: 0
+    };
+
+    const nonZero = (v, fallback) => Number(v) === 0 ? fallback : Number(v);
+    const fmtQ = (q) => (q > 0 ? `+${q}` : `${q}`) + 'Q';
+
+    const buildSpringPath = (xStart, xEnd, y, coils = 7, amp = 8) => {
+      const dx = (xEnd - xStart) / (coils * 2 + 2);
+      let d = `M ${xStart.toFixed(1)} ${y} L ${(xStart + dx).toFixed(1)} ${y}`;
+      for (let i = 0; i < coils * 2; i++) {
+        const px = xStart + dx * (i + 2);
+        const py = y + (i % 2 === 0 ? -amp : amp);
+        d += ` L ${px.toFixed(1)} ${py}`;
+      }
+      d += ` L ${xEnd.toFixed(1)} ${y}`;
+      return d;
+    };
+
+    const drawForceArrow = (g, x, dir, len, color) => {
+      const x2 = x + dir * len;
+      const hx = x2 - dir * 10;
+      g.innerHTML = `<line x1="${x.toFixed(1)}" y1="116" x2="${x2.toFixed(1)}" y2="116" stroke="${color}" stroke-width="4.2"/>
+        <polygon points="${x2.toFixed(1)},116 ${hx.toFixed(1)},109 ${hx.toFixed(1)},123" fill="${color}"/>`;
+    };
+
+    const updateTargets = () => {
+      const q1 = nonZero(slQ1.value, 1);
+      const q2 = nonZero(slQ2.value, -1);
+      slQ1.value = String(q1);
+      slQ2.value = String(q2);
+      const r = Number(slR.value);
+
+      vis.q1 = q1; vis.q2 = q2; vis.r = r;
+      vis.targetR = r;
+      vis.targetHalfSpan = 52 + r * 42;
+      const F = (36 * Math.abs(q1 * q2)) / (r * r);
+      vis.targetF = F;
+      const attract = (q1 * q2) < 0;
+
+      valQ1.textContent = fmtQ(q1);
+      valQ2.textContent = fmtQ(q2);
+      valR.textContent = `${r} 單位`;
+      outF.textContent = `${Number.isInteger(F) ? F : F.toFixed(2)} 單位`;
+      outType.textContent = attract ? '互相吸引' : '互相排斥';
+
+      return { q1, q2, r, F, attract };
+    };
+
+    // Continuous rAF animation loop
+    let lastTs = performance.now();
+    const tick = (now) => {
+      const rawDt = Math.min(50, now - lastTs);
+      lastTs = now;
+      const dt = rawDt * speedMul;
+
+      if (dt > 0) {
+        const k = 1 - Math.pow(0.0008, dt / 1000);
+        vis.curF += (vis.targetF - vis.curF) * k;
+
+        if (vis.releasing) {
+          vis.releaseT += dt / 1000;
+          const attract = (vis.q1 * vis.q2) < 0;
+          const strength = Math.min(1.0, Math.sqrt(vis.targetF) / 12);
+          if (vis.releaseT < 1.35) {
+            const p = Math.pow(vis.releaseT / 1.35, 1.8);
+            const delta = (attract ? -1 : 1) * p * (30 + 38 * strength);
+            vis.curHalfSpan = Math.max(44, Math.min(242, vis.targetHalfSpan + delta));
+          } else if (vis.releaseT < 2.2) {
+            vis.curHalfSpan += (vis.targetHalfSpan - vis.curHalfSpan) * k;
+          } else {
+            vis.releasing = false;
+            vis.curHalfSpan = vis.targetHalfSpan;
+          }
+        } else {
+          vis.curHalfSpan += (vis.targetHalfSpan - vis.curHalfSpan) * k;
+        }
+
+        const flowSpeed = (0.04 + Math.min(0.18, Math.sqrt(vis.curF) * 0.015)) * dt;
+        vis.phase = (vis.phase + flowSpeed) % 24;
+      }
+
+      const x1 = 320 - vis.curHalfSpan;
+      const x2 = 320 + vis.curHalfSpan;
+      const attract = (vis.q1 * vis.q2) < 0;
+
+      ball1.setAttribute('cx', x1.toFixed(1));
+      ball2.setAttribute('cx', x2.toFixed(1));
+      ball1.setAttribute('fill', vis.q1 > 0 ? '#fee2e2' : '#dbeafe');
+      ball1.setAttribute('stroke', vis.q1 > 0 ? '#dc2626' : '#1d4ed8');
+      ball2.setAttribute('fill', vis.q2 > 0 ? '#fee2e2' : '#dbeafe');
+      ball2.setAttribute('stroke', vis.q2 > 0 ? '#dc2626' : '#1d4ed8');
+
+      halo1.setAttribute('cx', x1.toFixed(1));
+      halo1.setAttribute('r', (33 + Math.abs(vis.q1) * 3.2).toFixed(1));
+      halo1.setAttribute('stroke', vis.q1 > 0 ? '#dc2626' : '#1d4ed8');
+      halo2.setAttribute('cx', x2.toFixed(1));
+      halo2.setAttribute('r', (33 + Math.abs(vis.q2) * 3.2).toFixed(1));
+      halo2.setAttribute('stroke', vis.q2 > 0 ? '#dc2626' : '#1d4ed8');
+
+      lbl1.setAttribute('x', x1.toFixed(1));
+      lbl2.setAttribute('x', x2.toFixed(1));
+      lbl1.textContent = fmtQ(vis.q1);
+      lbl2.textContent = fmtQ(vis.q2);
+
+      // Springs & dual dynamometer readouts
+      springLeft.setAttribute('d', buildSpringPath(28, x1 - 30, 116));
+      springRight.setAttribute('d', buildSpringPath(x2 + 30, 612, 116));
+      const fTxt = Number.isInteger(Math.round(vis.curF * 10) / 10) ? Math.round(vis.curF) : vis.curF.toFixed(1);
+      dynLeftLbl.textContent = `F乙→甲 = ${fTxt}`;
+      dynRightLbl.textContent = `F甲→乙 = ${fTxt}`;
+
+      distLine.setAttribute('x1', x1.toFixed(1));
+      distLine.setAttribute('x2', x2.toFixed(1));
+      distLbl.textContent = `距離 r ＝ ${vis.r} 單位`;
+
+      // Animated electric field lines between balls
+      const offsetDir = attract ? -vis.phase : vis.phase;
+      const fColor = attract ? '#fb923c' : '#60a5fa';
+      const mid = 320;
+      const gapX1 = x1 + 32;
+      const gapX2 = x2 - 32;
+      if (gapX2 > gapX1 + 10) {
+        fieldLines.innerHTML = [-26, 0, 26].map(dy => {
+          const cy = 116 + dy * 1.15;
+          return `<path d="M ${gapX1.toFixed(1)} ${116 + dy*0.35} Q ${mid} ${cy} ${gapX2.toFixed(1)} ${116 + dy*0.35}" fill="none" stroke="${fColor}" stroke-width="2" stroke-dasharray="6 6" stroke-dashoffset="${offsetDir.toFixed(1)}" opacity="0.75"/>`;
+        }).join('');
+      } else {
+        fieldLines.innerHTML = '';
+      }
+
+      const arrowLen = Math.min(82, Math.max(14, 12 + Math.sqrt(Math.max(0, vis.curF)) * 4.5));
+      if (attract) {
+        drawForceArrow(arrowLeft, x1 + 33, 1, arrowLen, '#d35230');
+        drawForceArrow(arrowRight, x2 - 33, -1, arrowLen, '#d35230');
+      } else {
+        drawForceArrow(arrowLeft, x1 - 33, -1, arrowLen, '#1d4ed8');
+        drawForceArrow(arrowRight, x2 + 33, 1, arrowLen, '#1d4ed8');
+      }
+
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    const renderChart = () => {
+      const sub = records.filter(d => d.mode === mode);
+      const maxX = mode === 'A' ? 16 : 4;
+      const maxY = sub.length ? Math.max(40, ...sub.map(d => d.F)) : 144;
+
+      if (sub.length >= 2) {
+        const sorted = [...sub].sort((a, b) => (mode === 'A' ? Math.abs(a.q1*a.q2) - Math.abs(b.q1*b.q2) : a.r - b.r));
+        const dStr = sorted.map((d, idx) => {
+          const xv = mode === 'A' ? Math.abs(d.q1 * d.q2) : d.r;
+          const px = 65 + (xv / maxX) * 355;
+          const py = 150 - (d.F / maxY) * 120;
+          return `${idx === 0 ? 'M' : 'L'} ${px.toFixed(1)} ${py.toFixed(1)}`;
+        }).join(' ');
+        chartCurve.setAttribute('d', dStr);
+      } else {
+        chartCurve.setAttribute('d', '');
+      }
+
+      chartPoints.innerHTML = sub.map(d => {
+        const xv = mode === 'A' ? Math.abs(d.q1 * d.q2) : d.r;
+        const px = 65 + (xv / maxX) * 355;
+        const py = 150 - (d.F / maxY) * 120;
+        let ratioTag = '';
+        if (mode === 'B' && d.r > 1) ratioTag = ` (1/${d.r*d.r})`;
+        return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#d35230"/>
+                <text x="${px.toFixed(1)}" y="${(py-9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#171717">${Number.isInteger(d.F)?d.F:d.F.toFixed(1)}${ratioTag}</text>`;
+      }).join('');
+    };
+
+    const setMode = (nextMode) => {
+      mode = nextMode;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      if (mode === 'A') {
+        slR.value = '2'; slR.disabled = true;
+        slQ1.disabled = false; slQ2.disabled = false;
+        varBanner.innerHTML = '<strong>【實驗 A 變因設計】</strong>操縱變因：兩球電量 q₁、q₂ ｜ 控制變因：球心距離 r＝2（已鎖定） ｜ 應變變因：靜電力大小 F';
+        chartXLbl.textContent = '電量乘積 |q₁ × q₂|';
+      } else {
+        slQ1.value = '2'; slQ2.value = '-2';
+        slQ1.disabled = true; slQ2.disabled = true; slR.disabled = false;
+        varBanner.innerHTML = '<strong>【實驗 B 變因設計】</strong>操縱變因：球心距離 r ｜ 控制變因：q₁＝+2Q, q₂＝−2Q（已鎖定） ｜ 應變變因：靜電力大小 F';
+        chartXLbl.textContent = '球心距離 r（單位）';
+      }
+      updateTargets();
+      renderChart();
+    };
+
+    const logCurrent = () => {
+      const cur = updateTargets();
+      records.push({ mode, ...cur });
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>實驗 ${mode}</td><td>${fmtQ(cur.q1)}</td><td>${fmtQ(cur.q2)}</td><td>${Math.abs(cur.q1*cur.q2)}</td><td>${cur.r}</td><td><strong>${Number.isInteger(cur.F)?cur.F:cur.F.toFixed(2)}</strong></td><td>${cur.attract?'吸引':'排斥'}</td>`;
+      tblBody.appendChild(tr);
+      renderChart();
+    };
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => { setMode(btn.dataset.mode); });
+    });
+
+    slR.disabled = true;
+    [slQ1, slQ2, slR].forEach(el => el.addEventListener('input', updateTargets));
+
+    document.getElementById('btn-log').addEventListener('click', logCurrent);
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      records.length = 0;
+      tblBody.innerHTML = '';
+      renderChart();
+    });
+
+    document.getElementById('btn-release').addEventListener('click', () => {
+      vis.releasing = true;
+      vis.releaseT = 0;
+    });
+
+    btnSpeed.addEventListener('click', () => {
+      speedMul = speedMul === 1 ? 0.5 : 1;
+      btnSpeed.textContent = speedMul === 1 ? '速度：1× 標準' : '速度：0.5× 慢動作';
+      btnSpeed.classList.toggle('active', speedMul === 0.5);
+    });
+
+    updateTargets();
+  })();
+  </script>
+</body>
+</html>
