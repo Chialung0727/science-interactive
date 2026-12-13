@@ -7,6 +7,7 @@
   const slides = [...document.querySelectorAll('.slide')];
   const current = document.querySelector('[data-current]');
   const total = document.querySelector('[data-total]');
+  const stepStatus = document.querySelector('[data-step]');
   const progress = document.querySelector('[data-progress]');
   const notesDrawer = document.querySelector('#notes-drawer');
   const notesBody = document.querySelector('#notes-body');
@@ -18,6 +19,7 @@
   const labFrame = document.querySelector('#lab-frame');
   const labModalTitle = document.querySelector('#lab-modal-title');
   let index = 0;
+  const revealedCounts = slides.map(() => 0);
 
   if (!stage || slides.length === 0) return;
 
@@ -71,6 +73,38 @@
     }
   };
 
+  const fragGroupsFor = (slideIndex) => {
+    const frags = [...slides[slideIndex].querySelectorAll('.fragment')];
+    const groups = [];
+    const seen = new Map();
+    frags.forEach((f) => {
+      const key = f.dataset.fragGroup || String(groups.length);
+      if (!seen.has(key)) {
+        const arr = [];
+        seen.set(key, arr);
+        groups.push(arr);
+      }
+      seen.get(key).push(f);
+    });
+    return groups;
+  };
+
+  const syncFragments = (slideIndex) => {
+    const groups = fragGroupsFor(slideIndex);
+    const rev = Math.max(0, Math.min(revealedCounts[slideIndex], groups.length));
+    revealedCounts[slideIndex] = rev;
+    groups.forEach((grp, gIdx) => {
+      const visible = gIdx < rev;
+      grp.forEach((el) => {
+        el.classList.toggle('is-revealed', visible);
+        el.setAttribute('aria-hidden', String(!visible));
+      });
+    });
+    if (slideIndex === index && stepStatus) {
+      stepStatus.textContent = groups.length > 0 ? `· ${rev}/${groups.length}` : '';
+    }
+  };
+
   const render = (nextIndex, updateHash = true) => {
     index = clamp(nextIndex);
     slides.forEach((slide, slideIndex) => {
@@ -78,6 +112,7 @@
       slide.classList.toggle('is-active', active);
       slide.hidden = !active;
       slide.setAttribute('aria-hidden', String(!active));
+      syncFragments(slideIndex);
     });
     if (current) current.textContent = String(index + 1);
     if (total) total.textContent = String(slides.length);
@@ -86,8 +121,28 @@
     syncNotes();
   };
 
-  const advance = () => { if (index < slides.length - 1) render(index + 1); };
-  const retreat = () => { if (index > 0) render(index - 1); };
+  const advance = () => {
+    const groups = fragGroupsFor(index);
+    if (revealedCounts[index] < groups.length) {
+      revealedCounts[index] += 1;
+      syncFragments(index);
+      return;
+    }
+    if (index < slides.length - 1) render(index + 1);
+  };
+
+  const retreat = () => {
+    if (revealedCounts[index] > 0) {
+      revealedCounts[index] -= 1;
+      syncFragments(index);
+      return;
+    }
+    if (index > 0) {
+      const prev = index - 1;
+      revealedCounts[prev] = fragGroupsFor(prev).length;
+      render(prev);
+    }
+  };
   const toggleNotes = () => {
     if (!notesDrawer) return;
     notesDrawer.hidden = !notesDrawer.hidden;
