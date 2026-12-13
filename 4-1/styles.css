@@ -177,6 +177,11 @@ button, a { font: inherit; }
   padding: 0 14px; background: var(--accent); color: #fff; font-size: 14px;
 }
 .controls button.lab-btn[hidden] { display: none; }
+.step-status { margin-left: 6px; color: #f2b5a1; font-size: 13.5px; font-weight: 700; }
+
+.js .fragment { transition: opacity 190ms ease, transform 190ms ease, visibility 190ms linear; }
+.js .fragment:not(.is-revealed) { opacity: 0; visibility: hidden; transform: translateY(6px); }
+.js .fragment.is-revealed { opacity: 1; visibility: visible; transform: translateY(0); }
 
 .lab-modal {
   position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column;
@@ -204,5 +209,6 @@ button, a { font: inherit; }
   .deck, .stage { display: block; width: auto; height: auto; overflow: visible; }
   .stage { position: static; transform: none !important; }
   .slide, .slide.is-active { position: relative; display: flex !important; width: 16in; height: 9in; break-after: page; opacity: 1; visibility: visible; }
+  .fragment, .fragment.is-revealed { opacity: 1 !important; visibility: visible !important; transform: none !important; }
   .controls, .progress, .notes-drawer { display: none !important; }
 }
