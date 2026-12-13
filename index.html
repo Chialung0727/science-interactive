@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>國中自然科｜互動教學簡報與數位探究實驗室</title>
+  <style>
+    :root { --bg:#f7f5f0; --card:#ffffff; --text:#111111; --muted:#555555; --line:#d8d4cb; --accent:#d35230; --accent-bg:#fdf2ee; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font-family:"Microsoft JhengHei","PingFang TC",system-ui,sans-serif; }
+    .wrap { max-width:920px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+    header { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px 26px; }
+    h1 { margin:0; font-size:28px; }
+    .sub { margin:6px 0 0; font-size:16px; color:var(--muted); line-height:1.5; }
+    .unit-card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:22px 26px; display:flex; flex-direction:column; gap:14px; }
+    .badge { display:inline-block; align-self:flex-start; padding:4px 12px; border-radius:999px; background:var(--accent-bg); color:var(--accent); font-size:13px; font-weight:700; border:1px solid var(--accent); }
+    .unit-card h2 { margin:0; font-size:22px; }
+    .unit-card p { margin:0; font-size:15.5px; color:var(--muted); line-height:1.55; }
+    .actions { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:4px; }
+    .btn { display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:12px; border:2px solid var(--line); background:#fff; color:var(--text); text-decoration:none; transition:border-color 140ms, transform 140ms; }
+    .btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+    .btn.primary { border-color:var(--accent); background:var(--accent-bg); }
+    .btn strong { font-size:16px; color:var(--accent); }
+    .btn span { font-size:13.5px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>國中自然科｜互動教學簡報與數位探究實驗室</h1>
+      <p class="sub">支援平板、Chromebook 與電腦瀏覽器直接開啟操作，搭配課堂探究學習單與即時互動使用。</p>
+    </header>
+
+    <section class="unit-card" aria-labelledby="u41">
+      <span class="badge">南一自然第五冊（三上）</span>
+      <h2 id="u41">4-1 靜電｜5E 探究教學套件</h2>
+      <p>包含 24 頁互動教學簡報（按 N 鍵可開啟教師備註與 e度提問提示詞），以及兩套物理過程動態探究模擬器。</p>
+      <div class="actions">
+        <a class="btn primary" href="./4-1/">
+          <strong>24 頁互動教學簡報</strong>
+          <span>含 9 頁高對比互動／測驗畫面，並內嵌實驗室 1 &amp; 2</span>
+        </a>
+        <a class="btn" href="./4-1/labs/lab1.html">
+          <strong>數位實驗室 1｜靜電感應與起電</strong>
+          <span>觀察電子沿接地導線流動與先移手／先移棒差異</span>
+        </a>
+        <a class="btn" href="./4-1/labs/lab2.html">
+          <strong>數位實驗室 2｜庫侖定律數據探究</strong>
+          <span>雙側同步彈簧測力計、電場力線與釋放受力運動</span>
+        </a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
