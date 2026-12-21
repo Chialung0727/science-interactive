@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數位實驗室 2｜毫安培計接線試錯與量程自由探究模擬器</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #555555;
+    --line: #d6d3cb;
+    --accent: #d35230;
+    --accent-soft: #fdf2ee;
+    --blue: #2563eb;
+    --green: #15803d;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px 16px 20px;
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .subtitle { font-size: 13px; color: var(--muted); }
+  .layout {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .toolbar-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms, color 120ms;
+  }
+  button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #b84223; }
+  button.secondary { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  button.secondary:hover { background: #dbeafe; }
+  button.active { background: #111; color: #fff; border-color: #111; }
+  button.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  button.danger:hover { background: #fee2e2; }
+  .canvas-wrap {
+    position: relative;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas#board {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+  .hint-bar {
+    margin-top: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent-soft);
+    padding-bottom: 4px;
+  }
+  .meter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  canvas#dial {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fcfbf8;
+  }
+  .meter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+  }
+  .status-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .status-list li {
+    padding: 4px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: #f8f7f4;
+    border-left: 3px solid var(--line);
+  }
+  .status-list li.ok { border-left-color: var(--green); background: #f0fdf4; }
+  .status-list li.warn { border-left-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .status-list li.info { border-left-color: var(--blue); background: #eff6ff; }
+  .inquiry-box {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #222;
+  }
+  .inquiry-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .inquiry-box li { margin-bottom: 4px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>數位實驗室 2｜毫安培計接線試錯與量程自由探究模擬器</h1>
+    <div class="subtitle">自由擺放電池、燈泡、開關與毫安培計（mA），實測串聯量測、量程由大到小、正負反接與並聯短路燒毀警示</div>
+  </div>
+  <span class="badge">自由組裝電路｜內建過載燒毀保護模擬</span>
+</header>
+
+<div class="layout">
+  <section class="panel">
+    <div class="toolbar">
+      <button type="button" class="primary" data-add="battery">＋ 電池 (1.5V)</button>
+      <button type="button" class="primary" data-add="bulb">＋ 燈泡</button>
+      <button type="button" class="primary" data-add="switch">＋ 開關</button>
+      <button type="button" class="primary" data-add="ammeter">＋ 毫安培計 (mA)</button>
+      <div class="toolbar-sep"></div>
+      <button type="button" id="btn-rotate">旋轉 90°</button>
+      <button type="button" id="btn-flip">反轉極性</button>
+      <button type="button" id="btn-del-comp" class="danger">刪除選取</button>
+      <div class="toolbar-sep"></div>
+      <button type="button" id="btn-eraser">橡皮擦模式</button>
+      <button type="button" id="btn-undo">復原</button>
+      <button type="button" id="btn-clear" class="danger">清空畫布</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="board" width="900" height="540" aria-label="互動直流電路工作台"></canvas>
+    </div>
+
+    <div class="hint-bar">
+      <span>操作提示：從<strong>任一端點或格點</strong>拖曳即可接出直角導線；電流須從毫安培計<strong>紅色「＋」端流入、黑色「−」端流出</strong>。</span>
+      <span>右鍵（或開啟橡皮擦）點擊導線／元件即可刪除。</span>
+    </div>
+  </section>
+
+  <aside class="side-stack">
+    <div class="panel">
+      <h2>毫安培計即時錶盤與檔位操作</h2>
+      <div class="meter-box">
+        <canvas id="dial" width="320" height="210" aria-label="毫安培計三量程刻度錶盤"></canvas>
+        <div class="meter-actions" id="meter-actions">
+          <button type="button" id="btn-zero">歸零調整鈕</button>
+          <button type="button" id="btn-range-5000">量程 +5000mA</button>
+          <button type="button" id="btn-range-500">量程 +500mA</button>
+          <button type="button" id="btn-range-50">量程 +50mA</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>即時電路與儀器安全診斷</h2>
+      <ul class="status-list" id="status-list"></ul>
+    </div>
+
+    <div class="panel inquiry-box">
+      <h2>自主探究任務</h2>
+      <ul>
+        <li><strong>正常量測探索</strong>：先按「歸零調整鈕」，將毫安培計與燈泡<strong>串聯</strong>成單一迴路，先用 <code>+5000mA</code> 估測，再切換至 <code>+500mA</code> 讀取精確電流。</li>
+        <li><strong>試錯 A（誤接並聯／直接接電池）</strong>：故意將毫安培計跨接在燈泡兩端「並聯」或直接接電池兩端，觀察燈泡與電表發生什麼危險狀況？</li>
+        <li><strong>試錯 B（正負反接）</strong>：選取毫安培計按「反轉極性」，觀察指針偏轉方向。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const LAB_MODE = 2;
+  
+  const GRID = 60;
+  const COLS = 14;
+  const ROWS = 8;
+  const W = 900;
+  const H = 540;
+  const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+  const state = {
+    components: [],
+    wires: new Set(),
+    selectedId: null,
+    selectedMeterId: null,
+    eraser: false,
+    flowView: 'both', // 'both' | 'electron' | 'current'
+    rangeMA: LAB_MODE === 2 ? 5000 : 5000, // mA
+    zeroOffset50: LAB_MODE === 2 ? 4.0 : 0, // mA offset on 50mA scale
+    chargeC: 0,
+    elapsedS: 0,
+    history: [],
+    nextId: 1,
+    drag: null,
+    solution: null,
+    animPhase: 0,
+    microElectrons: Array.from({ length: 10 }, (_, i) => ({
+      x: 28 + (i % 5) * 56,
+      y: i < 5 ? 64 : 112,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: (Math.random() - 0.5) * 1.4,
+    })),
+  };
+
+  function normKey(x1, y1, x2, y2) {
+    if (x1 > x2 || (x1 === x2 && y1 > y2)) return `${x2},${y2}|${x1},${y1}`;
+    return `${x1},${y1}|${x2},${y2}`;
+  }
+
+  function parseWireKey(k) {
+    const [a, b] = k.split('|');
+    const [x1, y1] = a.split(',').map(Number);
+    const [x2, y2] = b.split(',').map(Number);
+    return { x1, y1, x2, y2 };
+  }
+
+  function compTerminals(c) {
+    const [dx, dy] = DIRS[c.dir];
+    return {
+      ax: c.gx,
+      ay: c.gy,
+      mx: c.gx + dx,
+      my: c.gy + dy,
+      bx: c.gx + 2 * dx,
+      by: c.gy + 2 * dy,
+    };
+  }
+
+  function compBlockedCells(excludeId = null) {
+    const blocked = new Set();
+    for (const c of state.components) {
+      if (c.id === excludeId) continue;
+      const t = compTerminals(c);
+      blocked.add(`${t.mx},${t.my}`);
+    }
+    return blocked;
+  }
+
+  function canPlaceComp(gx, gy, dir, excludeId = null) {
+    const [dx, dy] = DIRS[dir];
+    const mx = gx + dx, my = gy + dy;
+    const bx = gx + 2 * dx, by = gy + 2 * dy;
+    const pts = [[gx, gy], [mx, my], [bx, by]];
+    for (const [px, py] of pts) {
+      if (px < 1 || px > COLS || py < 1 || py > ROWS) return false;
+    }
+    for (const other of state.components) {
+      if (other.id === excludeId) continue;
+      const ot = compTerminals(other);
+      if (mx === ot.mx && my === ot.my) return false;
+      if ((gx === ot.ax && gy === ot.ay && bx === ot.bx && by === ot.by) ||
+          (gx === ot.bx && gy === ot.by && bx === ot.ax && by === ot.ay)) return false;
+      if ((gx === ot.mx && gy === ot.my) || (bx === ot.mx && by === ot.my)) return false;
+      if ((mx === ot.ax && my === ot.ay) || (mx === ot.bx && my === ot.by)) return false;
+    }
+    return true;
+  }
+
+  function routeOrthogonal(sx, sy, tx, ty, blockedSet) {
+    if (sx === tx && sy === ty) return [];
+    const startKey = `${sx},${sy}`;
+    const goalKey = `${tx},${ty}`;
+    const queue = [];
+    const best = new Map();
+    for (let d = 0; d < 4; d++) {
+      const k = `${startKey}:${d}`;
+      best.set(k, 0);
+      queue.push({ x: sx, y: sy, dir: d, dist: 0, bends: 0, parent: null });
+    }
+    let goalState = null;
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      if (cur.x === tx && cur.y === ty) {
+        if (!goalState || cur.dist < goalState.dist || (cur.dist === goalState.dist && cur.bends < goalState.bends)) {
+          goalState = cur;
+        }
+        continue;
+      }
+      if (goalState && cur.dist > goalState.dist) break;
+      for (let nd = 0; nd < 4; nd++) {
+        const nx = cur.x + DIRS[nd][0];
+        const ny = cur.y + DIRS[nd][1];
+        if (nx < 1 || nx > COLS || ny < 1 || ny > ROWS) continue;
+        const nxy = `${nx},${ny}`;
+        if (nxy !== goalKey && blockedSet && blockedSet.has(nxy)) continue;
+        const ndist = cur.dist + 1;
+        const nbends = cur.bends + (nd === cur.dir ? 0 : 1);
+        const score = ndist * 100 + nbends;
+        const sk = `${nxy}:${nd}`;
+        if (!best.has(sk) || score < best.get(sk)) {
+          best.set(sk, score);
+          queue.push({ x: nx, y: ny, dir: nd, dist: ndist, bends: nbends, parent: cur });
+        }
+      }
+    }
+    if (!goalState) return [];
+    const segs = [];
+    let p = goalState;
+    while (p && p.parent) {
+      segs.push(normKey(p.parent.x, p.parent.y, p.x, p.y));
+      p = p.parent;
+    }
+    segs.reverse();
+    return segs;
+  }
+
+  function addRoutedWire(x1, y1, x2, y2) {
+    const segs = routeOrthogonal(x1, y1, x2, y2, compBlockedCells());
+    for (const s of segs) state.wires.add(s);
+  }
+
+  function solveLinear(A, b) {
+    const n = b.length;
+    if (n === 0) return [];
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let piv = col;
+      let maxV = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const v = Math.abs(M[r][col]);
+        if (v > maxV) { maxV = v; piv = r; }
+      }
+      if (maxV < 1e-12) continue;
+      if (piv !== col) { const tmp = M[col]; M[col] = M[piv]; M[piv] = tmp; }
+      const diag = M[col][col];
+      for (let c = col; c <= n; c++) M[col][c] /= diag;
+      for (let r = 0; r < n; r++) {
+        if (r === col) continue;
+        const factor = M[r][col];
+        if (Math.abs(factor) < 1e-15) continue;
+        for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+      }
+    }
+    return M.map(row => row[n]);
+  }
+
+  function wireDeg(xy) {
+    let d = 0;
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      if (`${x1},${y1}` === xy || `${x2},${y2}` === xy) d++;
+    }
+    return d;
+  }
+
+  function otherTerminalCount(xy, excludeId) {
+    let cnt = 0;
+    for (const c of state.components) {
+      if (c.id === excludeId) continue;
+      const t = compTerminals(c);
+      if (`${t.ax},${t.ay}` === xy || `${t.bx},${t.by}` === xy) cnt++;
+    }
+    return cnt;
+  }
+
+  function solveCircuit() {
+    const nodeList = [];
+    const nodeIdx = new Map();
+    const getIdx = (xy) => {
+      if (!nodeIdx.has(xy)) {
+        nodeIdx.set(xy, nodeList.length);
+        nodeList.push(xy);
+      }
+      return nodeIdx.get(xy);
+    };
+
+    const adj = new Map();
+    const addEdge = (u, v) => {
+      if (!adj.has(u)) adj.set(u, []);
+      if (!adj.has(v)) adj.set(v, []);
+      adj.get(u).push(v);
+      adj.get(v).push(u);
+    };
+
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      addEdge(getIdx(`${x1},${y1}`), getIdx(`${x2},${y2}`));
+    }
+
+    for (const c of state.components) {
+      const t = compTerminals(c);
+      const u = getIdx(`${t.ax},${t.ay}`);
+      const v = getIdx(`${t.bx},${t.by}`);
+      if (c.type !== 'switch' || c.closed) addEdge(u, v);
+    }
+
+    const n = nodeList.length;
+    if (n === 0) {
+      return { nodeV: new Map(), bulbV: new Map(), bulbI: new Map(), wireI: new Map(), amReadings: new Map(), shortCircuit: false, maxLoopI: 0 };
+    }
+
+    const visited = new Uint8Array(n);
+    const grounds = [];
+    for (let i = 0; i < n; i++) {
+      if (visited[i]) continue;
+      grounds.push(i);
+      const q = [i];
+      visited[i] = 1;
+      for (let h = 0; h < q.length; h++) {
+        const u = q[h];
+        for (const v of (adj.get(u) || [])) {
+          if (!visited[v]) { visited[v] = 1; q.push(v); }
+        }
+      }
+    }
+
+    const G = Array.from({ length: n }, () => new Array(n).fill(0));
+    const I = new Array(n).fill(0);
+    const stampR = (u, v, r) => {
+      const g = 1.0 / r;
+      G[u][u] += g; G[v][v] += g;
+      G[u][v] -= g; G[v][u] -= g;
+    };
+
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      stampR(nodeIdx.get(`${x1},${y1}`), nodeIdx.get(`${x2},${y2}`), 0.001);
+    }
+
+    for (const c of state.components) {
+      const t = compTerminals(c);
+      const u = nodeIdx.get(`${t.ax},${t.ay}`); // '-' terminal for battery / ammeter
+      const v = nodeIdx.get(`${t.bx},${t.by}`); // '+' terminal for battery / ammeter
+      if (c.type === 'battery') {
+        const rInt = 0.02;
+        stampR(u, v, rInt);
+        const iNorton = 1.5 / rInt;
+        I[u] -= iNorton;
+        I[v] += iNorton;
+      } else if (c.type === 'bulb' || c.type === 'bulbHigh') {
+        const rBulb = c.type === 'bulbHigh' ? 15.0 : 5.0;
+        stampR(u, v, rBulb);
+      } else if (c.type === 'switch') {
+        stampR(u, v, c.closed ? 0.001 : 1e9);
+      } else if (c.type === 'ammeter') {
+        stampR(u, v, 0.02);
+      }
+    }
+
+    for (const gIdx of grounds) {
+      for (let j = 0; j < n; j++) { G[gIdx][j] = 0; G[j][gIdx] = 0; }
+      G[gIdx][gIdx] = 1.0;
+      I[gIdx] = 0.0;
+    }
+
+    const sol = solveLinear(G, I);
+    const nodeV = new Map();
+    for (let i = 0; i < n; i++) nodeV.set(nodeList[i], sol[i] || 0);
+
+    const bulbV = new Map();
+    const bulbI = new Map();
+    const amReadings = new Map();
+    let shortCircuit = false;
+    let maxLoopI = 0;
+    let signedTopI = 0;
+
+    for (const c of state.components) {
+      const t = compTerminals(c);
+      const va = nodeV.get(`${t.ax},${t.ay}`) || 0;
+      const vb = nodeV.get(`${t.bx},${t.by}`) || 0;
+      if (c.type === 'bulb' || c.type === 'bulbHigh') {
+        const rBulb = c.type === 'bulbHigh' ? 15.0 : 5.0;
+        const dv = Math.abs(vb - va);
+        bulbV.set(c.id, dv);
+        bulbI.set(c.id, dv / rBulb);
+        if (dv / rBulb > maxLoopI) maxLoopI = dv / rBulb;
+        signedTopI = (va - vb) / rBulb;
+      } else if (c.type === 'battery') {
+        const iBat = (1.5 - (vb - va)) / 0.02;
+        if (Math.abs(iBat) > 6.0) shortCircuit = true;
+        if (Math.abs(iBat) > maxLoopI && Math.abs(iBat) < 6.0) maxLoopI = Math.abs(iBat);
+      } else if (c.type === 'ammeter') {
+        const kA = `${t.ax},${t.ay}`;
+        const kB = `${t.bx},${t.by}`;
+        const connected = (wireDeg(kA) + otherTerminalCount(kA, c.id) > 0) &&
+                          (wireDeg(kB) + otherTerminalCount(kB, c.id) > 0);
+        // Conventional current entering '+' (b) and leaving '-' (a) gives positive reading!
+        const curA = connected ? (vb - va) / 0.02 : 0;
+        const burnout = connected && Math.abs(curA) > 5.2;
+        if (burnout) shortCircuit = true;
+        amReadings.set(c.id, { connected, curA, curMA: curA * 1000, burnout });
+      }
+    }
+
+    const wireI = new Map();
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      const v1 = nodeV.get(`${x1},${y1}`) || 0;
+      const v2 = nodeV.get(`${x2},${y2}`) || 0;
+      const cur = (v1 - v2) / 0.001;
+      wireI.set(wk, cur);
+    }
+
+    return { nodeV, bulbV, bulbI, wireI, amReadings, shortCircuit, maxLoopI, signedTopI };
+  }
+
+  function snapshot() {
+    state.history.push({
+      components: state.components.map(c => ({ ...c })),
+      wires: Array.from(state.wires),
+      selectedId: state.selectedId,
+      selectedMeterId: state.selectedMeterId,
+    });
+    if (state.history.length > 40) state.history.shift();
+  }
+
+  function undo() {
+    const prev = state.history.pop();
+    if (!prev) return;
+    state.components = prev.components;
+    state.wires = new Set(prev.wires);
+    state.selectedId = prev.selectedId;
+    state.selectedMeterId = prev.selectedMeterId;
+    recompute();
+  }
+
+  function addComponent(type) {
+    snapshot();
+    const candidates = [];
+    for (let gy = 2; gy <= ROWS - 1; gy += 2) {
+      for (let gx = 2; gx <= COLS - 3; gx += 2) candidates.push([gx, gy, 0]);
+    }
+    for (let gy = 2; gy <= ROWS - 3; gy++) {
+      for (let gx = 2; gx <= COLS - 2; gx++) candidates.push([gx, gy, 1]);
+    }
+    for (const [gx, gy, dir] of candidates) {
+      if (canPlaceComp(gx, gy, dir)) {
+        const comp = {
+          id: state.nextId++,
+          type,
+          gx,
+          gy,
+          dir,
+          closed: type === 'switch' ? true : undefined,
+        };
+        state.components.push(comp);
+        state.selectedId = comp.id;
+        if (type === 'ammeter') state.selectedMeterId = comp.id;
+        recompute();
+        return;
+      }
+    }
+  }
+
+  function compLabels() {
+    const bulbs = new Map();
+    const meters = new Map();
+    let bIdx = 1, mIdx = 1;
+    for (const c of state.components) {
+      if (c.type === 'bulb' || c.type === 'bulbHigh') {
+        bulbs.set(c.id, `L${bIdx++}${c.type === 'bulbHigh' ? '(高阻)' : ''}`);
+      } else if (c.type === 'ammeter') {
+        meters.set(c.id, LAB_MODE === 2 ? '毫安培計' : `A${mIdx++}`);
+      }
+    }
+    return { bulbs, meters };
+  }
+
+
+  function loadInitialPreset() {
+    state.components = [];
+    state.wires.clear();
+    state.nextId = 1;
+    state.rangeMA = 5000;
+    state.zeroOffset50 = 4.0;
+    // Unwired components ready for students to zero and wire in series!
+    state.components.push({ id: state.nextId++, type: 'battery', gx: 5, gy: 6, dir: 0 });
+    state.components.push({ id: state.nextId++, type: 'bulb', gx: 5, gy: 2, dir: 0 });
+    state.components.push({ id: state.nextId++, type: 'switch', gx: 3, gy: 4, dir: 1, closed: true });
+    const am = { id: state.nextId++, type: 'ammeter', gx: 10, gy: 4, dir: 1 };
+    state.components.push(am);
+    state.selectedMeterId = am.id;
+  }
+
+  const board = document.getElementById('board');
+  const dial = document.getElementById('dial');
+  const bCtx = board.getContext('2d');
+  const dCtx = dial.getContext('2d');
+
+  function syncCanvasDpr() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    board.width = W * dpr; board.height = H * dpr;
+    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dial.width = 320 * dpr; dial.height = 210 * dpr;
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  syncCanvasDpr();
+  window.addEventListener('resize', () => { syncCanvasDpr(); drawDial(); drawBoard(); });
+
+  function drawBadgeText(ctx, text, x, y, color = '#111111', align = 'center') {
+    ctx.save();
+    ctx.font = '700 12px "Microsoft JhengHei", sans-serif';
+    ctx.textAlign = align; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width, padX = 4, h = 16;
+    let leftX = x - w / 2 - padX;
+    if (align === 'left') leftX = x - padX;
+    else if (align === 'right') leftX = x - w - padX;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(leftX, y - h / 2, w + padX * 2, h, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function drawBoard() {
+    bCtx.clearRect(0, 0, W, H);
+    bCtx.fillStyle = '#d1d5db';
+    for (let gx = 1; gx <= COLS; gx++) {
+      for (let gy = 1; gy <= ROWS; gy++) {
+        bCtx.beginPath(); bCtx.arc(gx * GRID, gy * GRID, 2, 0, Math.PI * 2); bCtx.fill();
+      }
+    }
+    const sol = state.solution || { wireI: new Map(), bulbV: new Map(), amReadings: new Map() };
+    bCtx.lineCap = 'round'; bCtx.lineJoin = 'round';
+
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      bCtx.strokeStyle = '#1f2937'; bCtx.lineWidth = 4;
+      bCtx.beginPath(); bCtx.moveTo(x1 * GRID, y1 * GRID); bCtx.lineTo(x2 * GRID, y2 * GRID); bCtx.stroke();
+      const cur = sol.wireI.get(wk) || 0;
+      if (Math.abs(cur) > 0.008 && !sol.shortCircuit) {
+        const dirSign = cur > 0 ? -1 : 1;
+        const speed = Math.min(2.6, Math.max(0.35, Math.abs(cur) * 2.0));
+        const t = ((state.animPhase * speed * dirSign) % 1 + 1) % 1;
+        bCtx.fillStyle = '#2563eb';
+        bCtx.beginPath();
+        bCtx.arc((x1 + (x2 - x1) * t) * GRID, (y1 + (y2 - y1) * t) * GRID, 3.8, 0, Math.PI * 2);
+        bCtx.fill();
+      }
+    }
+
+    if (state.drag && state.drag.mode === 'wire' && state.drag.previewSegs.length > 0) {
+      bCtx.save(); bCtx.strokeStyle = '#d35230'; bCtx.lineWidth = 4; bCtx.setLineDash([7, 5]);
+      for (const wk of state.drag.previewSegs) {
+        const { x1, y1, x2, y2 } = parseWireKey(wk);
+        bCtx.beginPath(); bCtx.moveTo(x1 * GRID, y1 * GRID); bCtx.lineTo(x2 * GRID, y2 * GRID); bCtx.stroke();
+      }
+      bCtx.restore();
+    }
+
+    const nodeCounts = new Map();
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      nodeCounts.set(`${x1},${y1}`, (nodeCounts.get(`${x1},${y1}`) || 0) + 1);
+      nodeCounts.set(`${x2},${y2}`, (nodeCounts.get(`${x2},${y2}`) || 0) + 1);
+    }
+    for (const c of state.components) {
+      const t = compTerminals(c);
+      nodeCounts.set(`${t.ax},${t.ay}`, (nodeCounts.get(`${t.ax},${t.ay}`) || 0) + 1);
+      nodeCounts.set(`${t.bx},${t.by}`, (nodeCounts.get(`${t.bx},${t.by}`) || 0) + 1);
+    }
+    for (const [xy, deg] of nodeCounts.entries()) {
+      if (deg >= 2) {
+        const [gx, gy] = xy.split(',').map(Number);
+        bCtx.fillStyle = '#111111';
+        bCtx.beginPath(); bCtx.arc(gx * GRID, gy * GRID, 4.5, 0, Math.PI * 2); bCtx.fill();
+      }
+    }
+
+    const labels = compLabels();
+    for (const c of state.components) drawComponent(c, labels);
+  }
+
+  function drawComponent(c, labels) {
+    const t = compTerminals(c);
+    const xA = t.ax * GRID, yA = t.ay * GRID, xB = t.bx * GRID, yB = t.by * GRID;
+    const cx = (xA + xB) / 2, cy = (yA + yB) / 2;
+    const angle = Math.atan2(yB - yA, xB - xA);
+    const halfLen = Math.hypot(xB - xA, yB - yA) / 2;
+
+    bCtx.save();
+    bCtx.translate(cx, cy);
+    bCtx.rotate(angle);
+
+    if (c.id === state.selectedId) {
+      bCtx.fillStyle = 'rgba(211, 82, 48, 0.08)';
+      bCtx.strokeStyle = '#d35230'; bCtx.lineWidth = 1.8; bCtx.setLineDash([4, 3]);
+      bCtx.beginPath(); bCtx.roundRect(-halfLen + 8, -32, (halfLen - 8) * 2, 64, 10); bCtx.fill(); bCtx.stroke();
+      bCtx.setLineDash([]);
+    }
+
+    if (c.type === 'bulb') {
+      const v = (state.solution && state.solution.bulbV.get(c.id)) || 0;
+      const lit = v > 0.08;
+      const R = 22;
+      if (lit) {
+        const grad = bCtx.createRadialGradient(0, 0, 4, 0, 0, 44);
+        grad.addColorStop(0, `rgba(253, 224, 71, ${Math.min(0.9, 0.45 + v / 3.5)})`);
+        grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        bCtx.fillStyle = grad; bCtx.beginPath(); bCtx.arc(0, 0, 44, 0, Math.PI * 2); bCtx.fill();
+      }
+      bCtx.strokeStyle = '#111111'; bCtx.lineWidth = 4;
+      bCtx.beginPath(); bCtx.moveTo(-halfLen, 0); bCtx.lineTo(-R, 0); bCtx.moveTo(R, 0); bCtx.lineTo(halfLen, 0); bCtx.stroke();
+      bCtx.fillStyle = lit ? '#fef9c3' : '#ffffff';
+      bCtx.strokeStyle = lit ? '#ca8a04' : '#111111'; bCtx.lineWidth = 2.6;
+      bCtx.beginPath(); bCtx.arc(0, 0, R, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+      bCtx.strokeStyle = lit ? '#b45309' : '#333333'; bCtx.lineWidth = 2.1;
+      bCtx.beginPath();
+      bCtx.moveTo(-R, 0); bCtx.lineTo(-10, 0);
+      bCtx.bezierCurveTo(-10, -14, 2, -14, -2, 0);
+      bCtx.bezierCurveTo(-5, 9, 5, 9, 2, 0);
+      bCtx.bezierCurveTo(-2, -14, 10, -14, 10, 0);
+      bCtx.lineTo(R, 0); bCtx.stroke();
+    } else if (c.type === 'battery') {
+      bCtx.strokeStyle = '#111111'; bCtx.lineWidth = 4;
+      bCtx.beginPath(); bCtx.moveTo(-halfLen, 0); bCtx.lineTo(-8, 0); bCtx.moveTo(8, 0); bCtx.lineTo(halfLen, 0); bCtx.stroke();
+      bCtx.strokeStyle = '#1d4ed8'; bCtx.lineWidth = 5;
+      bCtx.beginPath(); bCtx.moveTo(-8, -11); bCtx.lineTo(-8, 11); bCtx.stroke();
+      bCtx.strokeStyle = '#dc2626'; bCtx.lineWidth = 2.8;
+      bCtx.beginPath(); bCtx.moveTo(8, -20); bCtx.lineTo(8, 20); bCtx.stroke();
+    } else if (c.type === 'switch') {
+      bCtx.strokeStyle = '#111111'; bCtx.lineWidth = 4;
+      bCtx.beginPath(); bCtx.moveTo(-halfLen, 0); bCtx.lineTo(-18, 0); bCtx.moveTo(18, 0); bCtx.lineTo(halfLen, 0); bCtx.stroke();
+      bCtx.strokeStyle = c.closed ? '#15803d' : '#d35230'; bCtx.lineWidth = 3.5;
+      bCtx.beginPath(); bCtx.moveTo(-18, 0);
+      if (c.closed) bCtx.lineTo(18, 0); else bCtx.lineTo(14, -20);
+      bCtx.stroke();
+      bCtx.fillStyle = '#111111';
+      bCtx.beginPath(); bCtx.arc(-18, 0, 4, 0, Math.PI * 2); bCtx.arc(18, 0, 4, 0, Math.PI * 2); bCtx.fill();
+    } else if (c.type === 'ammeter') {
+      const R = 22;
+      const info = state.solution && state.solution.amReadings.get(c.id);
+      const burn = info && info.burnout;
+      bCtx.strokeStyle = '#111111'; bCtx.lineWidth = 4;
+      bCtx.beginPath(); bCtx.moveTo(-halfLen, 0); bCtx.lineTo(-R, 0); bCtx.moveTo(R, 0); bCtx.lineTo(halfLen, 0); bCtx.stroke();
+      bCtx.fillStyle = burn ? '#fee2e2' : '#ffe4e6';
+      bCtx.strokeStyle = burn ? '#dc2626' : '#e11d48'; bCtx.lineWidth = 2.8;
+      bCtx.beginPath(); bCtx.arc(0, 0, R, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+      bCtx.rotate(-angle);
+      bCtx.fillStyle = burn ? '#b91c1c' : '#111111';
+      bCtx.font = '800 15px "Microsoft JhengHei", sans-serif';
+      bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+      bCtx.fillText(burn ? '燒毀!' : 'mA', 0, 1);
+      bCtx.rotate(angle);
+    }
+    bCtx.restore();
+
+    const isHoriz = (t.ay === t.by);
+    if (c.type === 'bulb') {
+      const v = (state.solution && state.solution.bulbV.get(c.id)) || 0;
+      const txt = `${labels.bulbs.get(c.id)} (${v > 0.08 ? '發亮' : '熄滅'})`;
+      if (isHoriz) drawBadgeText(bCtx, txt, cx, cy - 34, '#111111', 'center');
+      else drawBadgeText(bCtx, txt, cx + 28, cy, '#111111', 'left');
+    } else if (c.type === 'battery') {
+      if (isHoriz) {
+        drawBadgeText(bCtx, '-', cx + (xA < cx ? -24 : 24), cy - 22, '#1d4ed8', 'center');
+        drawBadgeText(bCtx, '+', cx + (xB > cx ? 24 : -24), cy - 22, '#dc2626', 'center');
+        drawBadgeText(bCtx, '1.5V', cx, cy + 32, '#555555', 'center');
+      } else {
+        drawBadgeText(bCtx, '-', cx - 28, cy + (yA < cy ? -24 : 24), '#1d4ed8', 'center');
+        drawBadgeText(bCtx, '+', cx - 28, cy + (yB > cy ? 24 : -24), '#dc2626', 'center');
+        drawBadgeText(bCtx, '1.5V', cx + 28, cy, '#555555', 'left');
+      }
+    } else if (c.type === 'switch') {
+      const swTxt = c.closed ? '開關(通路)' : '開關(斷路)';
+      const swCol = c.closed ? '#15803d' : '#d35230';
+      if (isHoriz) drawBadgeText(bCtx, swTxt, cx, cy + 26, swCol, 'center');
+      else drawBadgeText(bCtx, swTxt, cx - 26, cy, swCol, 'right');
+    } else if (c.type === 'ammeter') {
+      if (isHoriz) {
+        drawBadgeText(bCtx, '−', cx + (xA < cx ? -36 : 36), cy - 16, '#111111', 'center');
+        drawBadgeText(bCtx, '+', cx + (xB > cx ? 36 : -36), cy - 16, '#dc2626', 'center');
+        drawBadgeText(bCtx, '毫安培計', cx, cy + 33, '#be123c', 'center');
+      } else {
+        drawBadgeText(bCtx, '−', cx - 20, cy + (yA < cy ? -36 : 36), '#111111', 'center');
+        drawBadgeText(bCtx, '+', cx - 20, cy + (yB > cy ? 36 : -36), '#dc2626', 'center');
+        drawBadgeText(bCtx, '毫安培計', cx + 28, cy, '#be123c', 'left');
+      }
+    }
+
+    const drawTerm = (px, py, xy, roleColor) => {
+      const deg = wireDeg(xy) + otherTerminalCount(xy, c.id);
+      bCtx.beginPath(); bCtx.arc(px, py, 5.5, 0, Math.PI * 2);
+      if (deg > 0) { bCtx.fillStyle = roleColor; bCtx.fill(); }
+      else { bCtx.fillStyle = '#fff'; bCtx.fill(); bCtx.strokeStyle = roleColor; bCtx.lineWidth = 2.2; bCtx.stroke(); }
+    };
+    const colA = (c.type === 'battery' || c.type === 'ammeter') ? '#1f2937' : '#374151';
+    const colB = (c.type === 'battery' || c.type === 'ammeter') ? '#dc2626' : '#374151';
+    drawTerm(xA, yA, `${t.ax},${t.ay}`, colA);
+    drawTerm(xB, yB, `${t.bx},${t.by}`, colB);
+  }
+
+  function drawDial() {
+    dCtx.clearRect(0, 0, 320, 210);
+    const cx = 160, cy = 148, R = 104;
+    const am = state.components.find(c => c.type === 'ammeter');
+    const info = (am && state.solution && state.solution.amReadings.get(am.id)) || { connected: false, curMA: 0, burnout: false };
+
+    if (info.burnout) {
+      dCtx.fillStyle = '#fef2f2';
+      dCtx.fillRect(0, 0, 320, 210);
+    }
+
+    dCtx.strokeStyle = '#334155'; dCtx.lineWidth = 2.2;
+    dCtx.beginPath(); dCtx.arc(cx, cy, R, Math.PI * 1.15, Math.PI * 1.85); dCtx.stroke();
+
+    for (let i = 0; i <= 50; i++) {
+      const frac = i / 50;
+      const ang = Math.PI * (1.15 + 0.70 * frac);
+      const isMajor = i % 10 === 0;
+      const isMid = i % 5 === 0;
+      const rIn = isMajor ? R - 13 : (isMid ? R - 9 : R - 5);
+      dCtx.strokeStyle = isMajor ? '#111111' : '#64748b';
+      dCtx.lineWidth = isMajor ? 2 : 1;
+      dCtx.beginPath();
+      dCtx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+      dCtx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+      dCtx.stroke();
+
+      if (isMajor) {
+        const valTop = i * 10; // 0..500
+        const valBot = i;      // 0..50
+        dCtx.fillStyle = '#111111';
+        dCtx.font = '700 10.5px "Microsoft JhengHei", sans-serif';
+        dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+        dCtx.fillText(String(state.rangeMA === 5000 ? i * 100 : valTop), cx + Math.cos(ang) * (R + 16), cy + Math.sin(ang) * (R + 16));
+        dCtx.fillStyle = '#d35230';
+        dCtx.fillText(String(valBot), cx + Math.cos(ang) * (R - 23), cy + Math.sin(ang) * (R - 23));
+      }
+    }
+
+    dCtx.fillStyle = info.burnout ? '#dc2626' : '#111111';
+    dCtx.font = '800 15px "Microsoft JhengHei", sans-serif';
+    dCtx.textAlign = 'center';
+    dCtx.fillText(info.burnout ? '⚠ 過載燒毀危險！' : 'mA', cx, cy - 42);
+
+    const rawMA = info.connected ? info.curMA : 0;
+    const offsetMA = state.zeroOffset50 * (state.rangeMA / 50);
+    const displayMA = rawMA + offsetMA;
+    const frac = Math.max(-0.08, Math.min(1.08, displayMA / state.rangeMA));
+    const nAng = Math.PI * (1.15 + 0.70 * frac);
+
+    dCtx.strokeStyle = '#dc2626'; dCtx.lineWidth = 2.6;
+    dCtx.beginPath();
+    dCtx.moveTo(cx, cy);
+    dCtx.lineTo(cx + Math.cos(nAng) * (R - 6), cy + Math.sin(nAng) * (R - 6));
+    dCtx.stroke();
+
+    dCtx.fillStyle = '#111111';
+    dCtx.beginPath(); dCtx.arc(cx, cy, 5, 0, Math.PI * 2); dCtx.fill();
+
+    dCtx.font = '700 11px "Microsoft JhengHei", sans-serif';
+    dCtx.fillStyle = '#555555';
+    dCtx.fillText(`目前量程：+${state.rangeMA} mA`, cx, 171);
+
+    const drawPost = (x, label, active) => {
+      dCtx.fillStyle = active ? (label === '-' ? '#111111' : '#dc2626') : '#e5e7eb';
+      dCtx.beginPath(); dCtx.arc(x, 194, 6.5, 0, Math.PI * 2); dCtx.fill();
+      dCtx.fillStyle = '#111111'; dCtx.font = '700 10.5px "Microsoft JhengHei", sans-serif';
+      dCtx.textAlign = 'left'; dCtx.textBaseline = 'middle';
+      dCtx.fillText(label, x + 10, 194);
+    };
+    drawPost(22, '-', true);
+    drawPost(74, '+50', state.rangeMA === 50);
+    drawPost(144, '+500', state.rangeMA === 500);
+    drawPost(224, '+5000', state.rangeMA === 5000);
+  }
+
+  function renderStatus() {
+    const ul = document.getElementById('status-list');
+    const sol = state.solution;
+    const items = [];
+    const labels = compLabels();
+    const am = state.components.find(c => c.type === 'ammeter');
+    const info = am && sol.amReadings.get(am.id);
+
+    if (info && info.burnout) {
+      items.push({ cls: 'warn', text: '危險！毫安培計與電池直接相接或與電器並聯，造成短路大電流而燒毀！請立即拆開改為「串聯」！' });
+    } else if (sol.shortCircuit) {
+      items.push({ cls: 'warn', text: '警告：偵測到電池短路！請檢查導線是否直接跨接電池兩端。' });
+    }
+
+    for (const b of state.components.filter(c => c.type === 'bulb')) {
+      const v = sol.bulbV.get(b.id) || 0;
+      const curMA = (sol.bulbI.get(b.id) || 0) * 1000;
+      const lit = v > 0.08;
+      items.push({
+        cls: lit ? 'ok' : '',
+        text: `${labels.bulbs.get(b.id)}：${lit ? `發亮（流經電流 ${curMA.toFixed(0)} mA）` : '熄滅（0 mA）'}`,
+      });
+    }
+
+    if (!am) {
+      items.push({ cls: 'info', text: '尚未放置毫安培計（可點上方「＋ 毫安培計」）。' });
+    } else if (!info.connected) {
+      items.push({ cls: 'info', text: '毫安培計尚未接成迴路，請與燈泡「串聯」連接。' });
+    } else if (!info.burnout) {
+      const offsetMA = state.zeroOffset50 * (state.rangeMA / 50);
+      if (Math.abs(state.zeroOffset50) > 0.05) {
+        items.push({ cls: 'warn', text: `指針未歸零（偏移 +${offsetMA.toFixed(0)} mA），請先按「歸零調整鈕」！` });
+      }
+      if (info.curMA < -1) {
+        items.push({ cls: 'warn', text: `正負極反接！電流從負極流入，指針向左反偏撞擊擋針。` });
+      } else if (info.curMA + offsetMA > state.rangeMA + 1) {
+        items.push({ cls: 'warn', text: `超過 +${state.rangeMA} mA 量程！指針打到底，請切換至較大量程。` });
+      } else {
+        items.push({ cls: 'ok', text: `毫安培計讀數：${(info.curMA + offsetMA).toFixed(0)} mA（=${((info.curMA + offsetMA)/1000).toFixed(2)} A）` });
+      }
+    }
+    ul.innerHTML = items.map(it => `<li class="${it.cls}">${it.text}</li>`).join('');
+  }
+
+  function recompute() {
+    state.solution = solveCircuit();
+    renderStatus();
+    drawDial();
+    drawBoard();
+  }
+
+  function canvasToXY(ev) {
+    const rect = board.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (W / rect.width);
+    const y = (ev.clientY - rect.top) * (H / rect.height);
+    return { x, y, gx: Math.max(1, Math.min(COLS, Math.round(x / GRID))), gy: Math.max(1, Math.min(ROWS, Math.round(y / GRID))) };
+  }
+  function findCompCenter(x, y) {
+    for (let i = state.components.length - 1; i >= 0; i--) {
+      const c = state.components[i];
+      const t = compTerminals(c);
+      if (Math.hypot(x - (t.ax + t.bx) * GRID / 2, y - (t.ay + t.by) * GRID / 2) <= 28) return c;
+    }
+    return null;
+  }
+  function findNearestWire(x, y) {
+    for (const wk of state.wires) {
+      const { x1, y1, x2, y2 } = parseWireKey(wk);
+      const px1 = x1 * GRID, py1 = y1 * GRID, px2 = x2 * GRID, py2 = y2 * GRID;
+      if (x >= Math.min(px1, px2) - 10 && x <= Math.max(px1, px2) + 10 && y >= Math.min(py1, py2) - 10 && y <= Math.max(py1, py2) + 10) {
+        const dist = (px1 === px2) ? Math.abs(x - px1) : Math.abs(y - py1);
+        if (dist <= 11) return wk;
+      }
+    }
+    return null;
+  }
+
+  board.addEventListener('contextmenu', (ev) => {
+    ev.preventDefault();
+    const { x, y } = canvasToXY(ev);
+    const c = findCompCenter(x, y);
+    if (c) { snapshot(); state.components = state.components.filter(k => k.id !== c.id); recompute(); return; }
+    const wk = findNearestWire(x, y);
+    if (wk) { snapshot(); state.wires.delete(wk); recompute(); }
+  });
+
+  board.addEventListener('pointerdown', (ev) => {
+    if (ev.button === 2) return;
+    const { x, y, gx, gy } = canvasToXY(ev);
+    if (state.eraser) {
+      const c = findCompCenter(x, y);
+      if (c) { snapshot(); state.components = state.components.filter(k => k.id !== c.id); recompute(); return; }
+      const wk = findNearestWire(x, y);
+      if (wk) { snapshot(); state.wires.delete(wk); recompute(); }
+      return;
+    }
+    const c = findCompCenter(x, y);
+    if (c) {
+      state.selectedId = c.id;
+      if (c.type === 'ammeter') state.selectedMeterId = c.id;
+      state.drag = { mode: 'move', compId: c.id, startX: x, startY: y, moved: false };
+      board.setPointerCapture(ev.pointerId);
+      drawBoard();
+      return;
+    }
+    if (Math.hypot(x - gx * GRID, y - gy * GRID) <= 24) {
+      state.drag = { mode: 'wire', sx: gx, sy: gy, previewSegs: [] };
+      board.setPointerCapture(ev.pointerId);
+    }
+  });
+
+  board.addEventListener('pointermove', (ev) => {
+    if (!state.drag) return;
+    const { x, y, gx, gy } = canvasToXY(ev);
+    if (state.drag.mode === 'move') {
+      const c = state.components.find(k => k.id === state.drag.compId);
+      if (!c) return;
+      if (Math.hypot(x - state.drag.startX, y - state.drag.startY) > 10) state.drag.moved = true;
+      const [dx, dy] = DIRS[c.dir];
+      const newGx = gx - dx, newGy = gy - dy;
+      if ((newGx !== c.gx || newGy !== c.gy) && canPlaceComp(newGx, newGy, c.dir, c.id)) {
+        if (!state.drag.snapSaved) { snapshot(); state.drag.snapSaved = true; }
+        c.gx = newGx; c.gy = newGy; recompute();
+      }
+    } else if (state.drag.mode === 'wire') {
+      state.drag.previewSegs = routeOrthogonal(state.drag.sx, state.drag.sy, gx, gy, compBlockedCells());
+      drawBoard();
+    }
+  });
+
+  board.addEventListener('pointerup', () => {
+    if (!state.drag) return;
+    if (state.drag.mode === 'move' && !state.drag.moved) {
+      const c = state.components.find(k => k.id === state.drag.compId);
+      if (c && c.type === 'switch') { snapshot(); c.closed = !c.closed; recompute(); }
+    } else if (state.drag.mode === 'wire' && state.drag.previewSegs.length > 0) {
+      snapshot();
+      for (const seg of state.drag.previewSegs) state.wires.add(seg);
+      recompute();
+    }
+    state.drag = null;
+    drawBoard();
+  });
+
+  document.querySelectorAll('[data-add]').forEach(btn => btn.addEventListener('click', () => addComponent(btn.dataset.add)));
+  document.getElementById('btn-rotate').addEventListener('click', () => {
+    const c = state.components.find(k => k.id === state.selectedId);
+    if (!c) return;
+    for (let step = 1; step <= 4; step++) {
+      const nd = (c.dir + step) % 4;
+      if (canPlaceComp(c.gx, c.gy, nd, c.id)) { snapshot(); c.dir = nd; recompute(); return; }
+    }
+  });
+  document.getElementById('btn-flip').addEventListener('click', () => {
+    const c = state.components.find(k => k.id === state.selectedId);
+    if (!c) return;
+    const nd = (c.dir + 2) % 4;
+    const t = compTerminals(c);
+    if (canPlaceComp(t.bx, t.by, nd, c.id)) { snapshot(); c.gx = t.bx; c.gy = t.by; c.dir = nd; recompute(); }
+  });
+  document.getElementById('btn-del-comp').addEventListener('click', () => {
+    if (!state.selectedId) return;
+    snapshot(); state.components = state.components.filter(k => k.id !== state.selectedId); state.selectedId = null; recompute();
+  });
+  const btnEraser = document.getElementById('btn-eraser');
+  btnEraser.addEventListener('click', () => { state.eraser = !state.eraser; btnEraser.classList.toggle('active', state.eraser); });
+  document.getElementById('btn-undo').addEventListener('click', undo);
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    snapshot(); state.components = []; state.wires.clear(); state.selectedId = null; recompute();
+  });
+
+  // Shuffle action buttons for anti-passive inquiry just like 4-2 Lab 1
+  const box = document.getElementById('meter-actions');
+  const btns = Array.from(box.children);
+  for (let i = btns.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    box.appendChild(btns[j]);
+    btns.splice(j, 1);
+  }
+
+  document.getElementById('btn-zero').addEventListener('click', () => { state.zeroOffset50 = 0; recompute(); });
+  document.getElementById('btn-range-5000').addEventListener('click', () => { state.rangeMA = 5000; recompute(); });
+  document.getElementById('btn-range-500').addEventListener('click', () => { state.rangeMA = 500; recompute(); });
+  document.getElementById('btn-range-50').addEventListener('click', () => { state.rangeMA = 50; recompute(); });
+
+  loadInitialPreset();
+  recompute();
+
+  function tick() {
+    state.animPhase = (state.animPhase + 0.016) % 1000;
+    drawBoard();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

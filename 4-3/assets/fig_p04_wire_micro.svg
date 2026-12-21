@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" font-family="Microsoft JhengHei, PingFang TC, Noto Sans TC, sans-serif">
+  <rect width="680" height="430" rx="14" fill="#ffffff"/>
+  <!-- Left Panel: Open Circuit -->
+  <rect x="16" y="16" width="316" height="398" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="174" y="46" text-anchor="middle" font-size="20" font-weight="800" fill="#334155">A. 斷路（開關拉起）</text>
+  <!-- Magnified Copper Wire A -->
+  <rect x="38" y="68" width="272" height="106" rx="18" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+  <rect x="38" y="68" width="272" height="14" rx="6" fill="#7c2d12" opacity="0.25"/>
+  <rect x="38" y="160" width="272" height="14" rx="6" fill="#7c2d12" opacity="0.25"/>
+  <!-- Stationary + nuclei -->
+  <g>
+    <circle cx="80" cy="100" r="13" fill="#dc2626"/><text x="80" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="174" cy="100" r="13" fill="#dc2626"/><text x="174" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="268" cy="100" r="13" fill="#dc2626"/><text x="268" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="126" cy="144" r="13" fill="#dc2626"/><text x="126" y="149" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="222" cy="144" r="13" fill="#dc2626"/><text x="222" y="149" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+  </g>
+  <!-- Random moving free electrons -->
+  <g stroke="#1d4ed8" stroke-width="2" fill="none">
+    <line x1="112" y1="98" x2="128" y2="85"/><polygon points="131,82 123,84 128,90" fill="#1d4ed8" stroke="none"/>
+    <line x1="215" y1="102" x2="198" y2="112"/><polygon points="194,114 202,114 199,108" fill="#1d4ed8" stroke="none"/>
+    <line x1="82" y1="142" x2="66" y2="132"/><polygon points="62,130 70,130 67,136" fill="#1d4ed8" stroke="none"/>
+    <line x1="172" y1="140" x2="184" y2="155"/><polygon points="187,158 179,155 185,150" fill="#1d4ed8" stroke="none"/>
+    <line x1="268" y1="142" x2="284" y2="132"/><polygon points="288,130 280,130 283,136" fill="#1d4ed8" stroke="none"/>
+  </g>
+  <g>
+    <circle cx="112" cy="98" r="10" fill="#2563eb"/><text x="112" y="103" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="215" cy="102" r="10" fill="#2563eb"/><text x="215" y="107" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="82" cy="142" r="10" fill="#2563eb"/><text x="82" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="172" cy="140" r="10" fill="#2563eb"/><text x="172" y="145" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="268" cy="142" r="10" fill="#2563eb"/><text x="268" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+  </g>
+  <text x="174" y="198" text-anchor="middle" font-size="15" font-weight="700" fill="#475569">自由電子隨機亂跑，無淨流動</text>
+
+  <!-- Schematic A -->
+  <polyline points="174,174 156,228 192,228" fill="#e2e8f0" opacity="0.7"/>
+  <line x1="68" y1="228" x2="280" y2="228" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="68" y1="228" x2="68" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="280" y1="228" x2="280" y2="268" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="280" y1="308" x2="280" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <!-- Bulb off -->
+  <circle cx="280" cy="288" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+  <path d="M280,268 L280,278 C292,278 292,288 280,286 C272,285 272,291 280,290 C292,288 292,298 280,298 L280,308" fill="none" stroke="#475569" stroke-width="2.2"/>
+  <!-- Bottom wire: Open Switch + Battery -->
+  <line x1="68" y1="348" x2="112" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="112" y1="348" x2="146" y2="326" stroke="#d35230" stroke-width="3.5"/>
+  <circle cx="112" cy="348" r="4" fill="#1e293b"/><circle cx="152" cy="348" r="4" fill="#1e293b"/>
+  <line x1="152" y1="348" x2="210" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <!-- Battery (- left, + right) -->
+  <line x1="210" y1="336" x2="210" y2="360" stroke="#1d4ed8" stroke-width="5"/>
+  <line x1="224" y1="328" x2="224" y2="368" stroke="#dc2626" stroke-width="3"/>
+  <text x="198" y="330" font-size="15" font-weight="800" fill="#1d4ed8">−</text>
+  <text x="231" y="330" font-size="15" font-weight="800" fill="#dc2626">+</text>
+  <line x1="224" y1="348" x2="280" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <text x="174" y="394" text-anchor="middle" font-size="16" font-weight="700" fill="#64748b">斷路：燈泡不亮（I ＝ 0）</text>
+
+  <!-- Right Panel: Closed Circuit -->
+  <rect x="348" y="16" width="316" height="398" rx="12" fill="#fdf2ee" stroke="#d35230" stroke-width="2"/>
+  <text x="506" y="46" text-anchor="middle" font-size="20" font-weight="800" fill="#d35230">B. 通路（電池電壓驅使流動）</text>
+  <!-- Magnified Copper Wire B -->
+  <rect x="370" y="68" width="272" height="106" rx="18" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+  <rect x="370" y="68" width="272" height="14" rx="6" fill="#7c2d12" opacity="0.25"/>
+  <rect x="370" y="160" width="272" height="14" rx="6" fill="#7c2d12" opacity="0.25"/>
+  <!-- Stationary + nuclei -->
+  <g>
+    <circle cx="412" cy="100" r="13" fill="#dc2626"/><text x="412" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="506" cy="100" r="13" fill="#dc2626"/><text x="506" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="600" cy="100" r="13" fill="#dc2626"/><text x="600" y="105" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="458" cy="144" r="13" fill="#dc2626"/><text x="458" y="149" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+    <circle cx="554" cy="144" r="13" fill="#dc2626"/><text x="554" y="149" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">+</text>
+  </g>
+  <!-- Uniform drifting free electrons moving RIGHT (from - side on left to + side on right) -->
+  <g stroke="#1d4ed8" stroke-width="2.6" fill="none">
+    <line x1="444" y1="98" x2="472" y2="98"/><polygon points="478,98 469,93 469,103" fill="#1d4ed8" stroke="none"/>
+    <line x1="538" y1="98" x2="566" y2="98"/><polygon points="572,98 563,93 563,103" fill="#1d4ed8" stroke="none"/>
+    <line x1="398" y1="142" x2="426" y2="142"/><polygon points="432,142 423,137 423,147" fill="#1d4ed8" stroke="none"/>
+    <line x1="494" y1="142" x2="522" y2="142"/><polygon points="528,142 519,137 519,147" fill="#1d4ed8" stroke="none"/>
+    <line x1="586" y1="142" x2="614" y2="142"/><polygon points="620,142 611,137 611,147" fill="#1d4ed8" stroke="none"/>
+  </g>
+  <g>
+    <circle cx="444" cy="98" r="10" fill="#2563eb"/><text x="444" y="103" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="538" cy="98" r="10" fill="#2563eb"/><text x="538" y="103" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="398" cy="142" r="10" fill="#2563eb"/><text x="398" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="494" cy="142" r="10" fill="#2563eb"/><text x="494" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+    <circle cx="586" cy="142" r="10" fill="#2563eb"/><text x="586" y="147" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">−</text>
+  </g>
+  <text x="506" y="198" text-anchor="middle" font-size="15" font-weight="800" fill="#1d4ed8">電子流方向：負極(−) → 導線 → 正極(＋)</text>
+
+  <!-- Schematic B -->
+  <polyline points="506,174 488,228 524,228" fill="#fed7aa" opacity="0.65"/>
+  <line x1="400" y1="228" x2="612" y2="228" stroke="#1e293b" stroke-width="3.5"/>
+  <!-- Electron arrow on top wire (left to right) -->
+  <line x1="435" y1="214" x2="490" y2="214" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="497,214 487,209 487,219" fill="#2563eb"/>
+  <text x="464" y="208" text-anchor="middle" font-size="13" font-weight="800" fill="#2563eb">電子 e⁻</text>
+  <!-- Conventional current arrow on top wire (right to left) -->
+  <line x1="580" y1="244" x2="525" y2="244" stroke="#dc2626" stroke-width="3"/>
+  <polygon points="518,244 528,239 528,249" fill="#dc2626"/>
+  <text x="552" y="260" text-anchor="middle" font-size="13" font-weight="800" fill="#dc2626">電流 I</text>
+
+  <line x1="400" y1="228" x2="400" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="612" y1="228" x2="612" y2="268" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="612" y1="308" x2="612" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <!-- Bulb glowing -->
+  <circle cx="612" cy="288" r="30" fill="#fde047" opacity="0.45"/>
+  <circle cx="612" cy="288" r="20" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+  <path d="M612,268 L612,278 C624,278 624,288 612,286 C604,285 604,291 612,290 C624,288 624,298 612,298 L612,308" fill="none" stroke="#b45309" stroke-width="2.4"/>
+  <!-- Bottom wire: Closed Switch + Battery (- left, + right) -->
+  <line x1="400" y1="348" x2="444" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="444" y1="348" x2="484" y2="348" stroke="#15803d" stroke-width="4"/>
+  <circle cx="444" cy="348" r="4" fill="#1e293b"/><circle cx="484" cy="348" r="4" fill="#1e293b"/>
+  <line x1="484" y1="348" x2="542" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <line x1="542" y1="336" x2="542" y2="360" stroke="#1d4ed8" stroke-width="5"/>
+  <line x1="556" y1="328" x2="556" y2="368" stroke="#dc2626" stroke-width="3"/>
+  <text x="530" y="330" font-size="15" font-weight="800" fill="#1d4ed8">−</text>
+  <text x="563" y="330" font-size="15" font-weight="800" fill="#dc2626">+</text>
+  <line x1="556" y1="348" x2="612" y2="348" stroke="#1e293b" stroke-width="3.5"/>
+  <text x="506" y="394" text-anchor="middle" font-size="16" font-weight="800" fill="#d35230">正電荷不動！電流 I 與電子流反向</text>
+</svg>

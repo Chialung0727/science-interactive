@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 430" font-family="Microsoft JhengHei, PingFang TC, Noto Sans TC, sans-serif">
+  <rect width="580" height="430" rx="14" fill="#ffffff"/>
+  <text x="290" y="36" text-anchor="middle" font-size="19" font-weight="800" fill="#111">兩異規格燈泡並聯與四台安培計讀數實驗</text>
+
+  <!-- Left & Right Main Trunk Vertical Wires -->
+  <line x1="64" y1="158" x2="64" y2="218" stroke="#111" stroke-width="3.5"/>
+  <!-- A甲 on left trunk -->
+  <circle cx="64" cy="246" r="27" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+  <text x="64" y="253" text-anchor="middle" font-size="20" font-weight="800" fill="#111">A甲</text>
+  <rect x="98" y="228" width="92" height="32" rx="6" fill="#fdf2ee" stroke="#d35230" stroke-width="1.8"/>
+  <text x="144" y="249" text-anchor="middle" font-size="15" font-weight="800" fill="#d35230">0.64 A</text>
+  <line x1="64" y1="273" x2="64" y2="356" stroke="#111" stroke-width="3.5"/>
+
+  <!-- Right trunk with A丁 -->
+  <line x1="516" y1="158" x2="516" y2="218" stroke="#111" stroke-width="3.5"/>
+  <circle cx="516" cy="246" r="27" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+  <text x="516" y="253" text-anchor="middle" font-size="20" font-weight="800" fill="#111">A丁</text>
+  <text x="462" y="251" text-anchor="middle" font-size="16" font-weight="800" fill="#be123c">I丁 = ?</text>
+  <line x1="516" y1="273" x2="516" y2="356" stroke="#111" stroke-width="3.5"/>
+
+  <!-- Split nodes at (146, 158) and (434, 158) -->
+  <line x1="64" y1="158" x2="146" y2="158" stroke="#111" stroke-width="3.5"/>
+  <line x1="434" y1="158" x2="516" y2="158" stroke="#111" stroke-width="3.5"/>
+  <circle cx="146" cy="158" r="5" fill="#111"/>
+  <circle cx="434" cy="158" r="5" fill="#111"/>
+
+  <!-- Upper Branch (y = 96): L1 + A乙 -->
+  <line x1="146" y1="158" x2="146" y2="96" stroke="#111" stroke-width="3.5"/>
+  <line x1="434" y1="158" x2="434" y2="96" stroke="#111" stroke-width="3.5"/>
+  <line x1="146" y1="96" x2="210" y2="96" stroke="#111" stroke-width="3.5"/>
+  <circle cx="236" cy="96" r="24" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.8"/>
+  <path d="M212,96 L223,96 C223,82 236,82 234,96 C232,105 240,105 238,96 C236,82 249,82 249,96 L260,96" fill="none" stroke="#b45309" stroke-width="2.2"/>
+  <text x="236" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="#111">燈泡 L₁</text>
+  <line x1="260" y1="96" x2="322" y2="96" stroke="#111" stroke-width="3.5"/>
+  <circle cx="348" cy="96" r="25" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.8"/>
+  <text x="348" y="103" text-anchor="middle" font-size="19" font-weight="800" fill="#111">A乙</text>
+  <text x="348" y="63" text-anchor="middle" font-size="16" font-weight="800" fill="#d35230">I乙 = 0.48 A</text>
+  <line x1="373" y1="96" x2="434" y2="96" stroke="#111" stroke-width="3.5"/>
+
+  <!-- Lower Branch (y = 208): L2 + A丙 -->
+  <line x1="146" y1="158" x2="146" y2="208" stroke="#111" stroke-width="3.5"/>
+  <line x1="434" y1="158" x2="434" y2="208" stroke="#111" stroke-width="3.5"/>
+  <line x1="146" y1="208" x2="210" y2="208" stroke="#111" stroke-width="3.5"/>
+  <circle cx="236" cy="208" r="24" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.8"/>
+  <path d="M212,208 L223,208 C223,194 236,194 234,208 C232,217 240,217 238,208 C236,194 249,194 249,208 L260,208" fill="none" stroke="#b45309" stroke-width="2.2"/>
+  <text x="236" y="252" text-anchor="middle" font-size="16" font-weight="800" fill="#111">燈泡 L₂</text>
+  <line x1="260" y1="208" x2="322" y2="208" stroke="#111" stroke-width="3.5"/>
+  <circle cx="348" cy="208" r="25" fill="#ffe4e6" stroke="#e11d48" stroke-width="2.8"/>
+  <text x="348" y="215" text-anchor="middle" font-size="19" font-weight="800" fill="#111">A丙</text>
+  <text x="348" y="252" text-anchor="middle" font-size="16" font-weight="800" fill="#be123c">I丙 = ?</text>
+  <line x1="373" y1="208" x2="434" y2="208" stroke="#111" stroke-width="3.5"/>
+
+  <!-- Bottom Battery Pack (+ left, - right) + Switch -->
+  <line x1="64" y1="356" x2="214" y2="356" stroke="#111" stroke-width="3.5"/>
+  <line x1="214" y1="334" x2="214" y2="378" stroke="#dc2626" stroke-width="3.2"/>
+  <line x1="228" y1="343" x2="228" y2="369" stroke="#1d4ed8" stroke-width="5.2"/>
+  <line x1="228" y1="356" x2="252" y2="356" stroke="#111" stroke-width="3.5"/>
+  <line x1="252" y1="334" x2="252" y2="378" stroke="#dc2626" stroke-width="3.2"/>
+  <line x1="266" y1="343" x2="266" y2="369" stroke="#1d4ed8" stroke-width="5.2"/>
+  <text x="196" y="340" font-size="18" font-weight="800" fill="#dc2626">＋</text>
+  <text x="276" y="340" font-size="18" font-weight="800" fill="#1d4ed8">−</text>
+  <!-- Current arrow out from + -->
+  <line x1="154" y1="340" x2="106" y2="340" stroke="#2563eb" stroke-width="3"/>
+  <polygon points="98,340 108,335 108,345" fill="#2563eb"/>
+  <text x="130" y="330" text-anchor="middle" font-size="14" font-weight="800" fill="#2563eb">總電流流出</text>
+
+  <line x1="266" y1="356" x2="366" y2="356" stroke="#111" stroke-width="3.5"/>
+  <line x1="366" y1="356" x2="420" y2="356" stroke="#15803d" stroke-width="4.2"/>
+  <circle cx="366" cy="356" r="4.5" fill="#111"/><circle cx="420" cy="356" r="4.5" fill="#111"/>
+  <line x1="420" y1="356" x2="516" y2="356" stroke="#111" stroke-width="3.5"/>
+  <text x="290" y="405" text-anchor="middle" font-size="15" font-weight="700" fill="#475569">思考：若將下分支的燈泡 L₂ 旋下拔除，A乙 與 A甲 讀數如何變化？</text>
+</svg>

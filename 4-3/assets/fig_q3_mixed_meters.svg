@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" font-family="Microsoft JhengHei, PingFang TC, Noto Sans TC, sans-serif">
+  <rect width="560" height="430" rx="14" fill="#ffffff"/>
+  <text x="280" y="38" text-anchor="middle" font-size="19" font-weight="800" fill="#111">雙燈泡串聯與甲、乙兩電表連接圖</text>
+
+  <!-- Parallel meter 乙 across L2 -->
+  <line x1="316" y1="92" x2="376" y2="92" stroke="#111" stroke-width="3.2"/>
+  <line x1="432" y1="92" x2="492" y2="92" stroke="#111" stroke-width="3.2"/>
+  <line x1="316" y1="92" x2="316" y2="182" stroke="#111" stroke-width="3.2"/>
+  <line x1="492" y1="92" x2="492" y2="182" stroke="#111" stroke-width="3.2"/>
+  <circle cx="316" cy="182" r="4.5" fill="#111"/>
+  <circle cx="492" cy="182" r="4.5" fill="#111"/>
+  <circle cx="404" cy="92" r="28" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+  <text x="404" y="100" text-anchor="middle" font-size="23" font-weight="800" fill="#0369a1">乙</text>
+
+  <!-- Top main series line -->
+  <line x1="68" y1="182" x2="186" y2="182" stroke="#111" stroke-width="3.6"/>
+  <!-- Bulb L1 -->
+  <circle cx="212" cy="182" r="26" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+  <path d="M186,182 L198,182 C198,167 212,167 210,182 C208,192 216,192 214,182 C212,167 226,167 226,182 L238,182" fill="none" stroke="#b45309" stroke-width="2.4"/>
+  <text x="212" y="228" text-anchor="middle" font-size="18" font-weight="800" fill="#111">燈泡 L₁</text>
+
+  <!-- Wire between L1 and L2 with test point M -->
+  <line x1="238" y1="182" x2="378" y2="182" stroke="#111" stroke-width="3.6"/>
+  <circle cx="296" cy="182" r="5" fill="#d35230"/>
+  <text x="296" y="166" text-anchor="middle" font-size="15" font-weight="800" fill="#d35230">中點 X</text>
+
+  <!-- Bulb L2 -->
+  <circle cx="404" cy="182" r="26" fill="#fef9c3" stroke="#ca8a04" stroke-width="3"/>
+  <path d="M378,182 L390,182 C390,167 404,167 402,182 C400,192 408,192 406,182 C404,167 418,167 418,182 L430,182" fill="none" stroke="#b45309" stroke-width="2.4"/>
+  <text x="404" y="228" text-anchor="middle" font-size="18" font-weight="800" fill="#111">燈泡 L₂</text>
+
+  <line x1="430" y1="182" x2="508" y2="182" stroke="#111" stroke-width="3.6"/>
+
+  <!-- Left vertical wire with Series Meter 甲 -->
+  <line x1="68" y1="182" x2="68" y2="234" stroke="#111" stroke-width="3.6"/>
+  <circle cx="68" cy="264" r="28" fill="#ffe4e6" stroke="#e11d48" stroke-width="3"/>
+  <text x="68" y="272" text-anchor="middle" font-size="23" font-weight="800" fill="#be123c">甲</text>
+  <text x="108" y="236" font-size="17" font-weight="800" fill="#334155">q 端</text>
+  <text x="108" y="306" font-size="17" font-weight="800" fill="#d35230">p 端</text>
+  <line x1="68" y1="292" x2="68" y2="348" stroke="#111" stroke-width="3.6"/>
+
+  <!-- Right vertical wire -->
+  <line x1="508" y1="182" x2="508" y2="348" stroke="#111" stroke-width="3.6"/>
+
+  <!-- Bottom wire: Two series batteries (+ on LEFT near p, - on RIGHT) + closed switch -->
+  <line x1="68" y1="348" x2="206" y2="348" stroke="#111" stroke-width="3.6"/>
+  <!-- Battery 1 (+ left, - right) -->
+  <line x1="206" y1="326" x2="206" y2="370" stroke="#dc2626" stroke-width="3.2"/>
+  <line x1="220" y1="335" x2="220" y2="361" stroke="#1d4ed8" stroke-width="5.2"/>
+  <line x1="220" y1="348" x2="244" y2="348" stroke="#111" stroke-width="3.6"/>
+  <!-- Battery 2 (+ left, - right) -->
+  <line x1="244" y1="326" x2="244" y2="370" stroke="#dc2626" stroke-width="3.2"/>
+  <line x1="258" y1="335" x2="258" y2="361" stroke="#1d4ed8" stroke-width="5.2"/>
+  <text x="190" y="330" font-size="18" font-weight="800" fill="#dc2626">＋</text>
+  <text x="268" y="330" font-size="18" font-weight="800" fill="#1d4ed8">−</text>
+  <text x="232" y="395" text-anchor="middle" font-size="16" font-weight="700" fill="#475569">電池組（左正右負）</text>
+
+  <line x1="258" y1="348" x2="364" y2="348" stroke="#111" stroke-width="3.6"/>
+  <!-- Closed switch -->
+  <line x1="364" y1="348" x2="418" y2="348" stroke="#15803d" stroke-width="4.2"/>
+  <circle cx="364" cy="348" r="4.5" fill="#111"/><circle cx="418" cy="348" r="4.5" fill="#111"/>
+  <line x1="418" y1="348" x2="508" y2="348" stroke="#111" stroke-width="3.6"/>
+</svg>
