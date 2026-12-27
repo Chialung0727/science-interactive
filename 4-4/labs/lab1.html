@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數位實驗室 1｜自製筆芯亮度開關與影響電阻因素探究模擬器</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #555555;
+    --line: #d6d3cb;
+    --accent: #d35230;
+    --accent-soft: #fdf2ee;
+    --blue: #2563eb;
+    --green: #15803d;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px 16px 20px;
+    font-family: "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .subtitle { font-size: 13px; color: var(--muted); }
+  .layout {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .toolbar-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+  button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms, color 120ms;
+  }
+  button:hover { border-color: var(--accent); background: var(--accent-soft); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: #b84223; }
+  button.secondary { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  button.secondary:hover { background: #dbeafe; }
+  button.active { background: #111; color: #fff; border-color: #111; }
+  button.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+  button.danger:hover { background: #fee2e2; }
+  .canvas-wrap {
+    position: relative;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas#board {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: pointer;
+  }
+  .hint-bar {
+    margin-top: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 1.5px solid var(--accent-soft);
+    padding-bottom: 4px;
+  }
+  .meter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  canvas#dial {
+    width: 100%;
+    max-width: 328px;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fcfbf8;
+  }
+  .meter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    width: 100%;
+  }
+  .status-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .status-list li {
+    padding: 5px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    background: #f8f7f4;
+    border-left: 3px solid var(--line);
+  }
+  .status-list li.ok { border-left-color: var(--green); background: #f0fdf4; }
+  .status-list li.warn { border-left-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .status-list li.info { border-left-color: var(--blue); background: #eff6ff; }
+  .inquiry-box {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #222;
+  }
+  .inquiry-box ul { margin: 4px 0 0; padding-left: 18px; }
+  .inquiry-box li { margin-bottom: 4px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>數位實驗室 1｜自製筆芯亮度開關與影響電阻因素探究模擬器</h1>
+    <div class="subtitle">拖曳紅色鱷魚夾改變接入長度（甲、乙、丙），並切換粗細筆芯、金屬與絕緣體，觀察微觀碰撞、電阻與燈泡亮度</div>
+  </div>
+  <span class="badge">課本探索活動還原｜長度 × 截面積 × 材質</span>
+</header>
+
+<div class="layout">
+  <section class="panel">
+    <div class="toolbar">
+      <span style="font-size:12.5px; font-weight:800; color:#444;">1. 待測材質與粗細：</span>
+      <button type="button" class="mat-btn active" data-mat="thickLead">粗工程筆芯 (2.0mm²)</button>
+      <button type="button" class="mat-btn" data-mat="thinLead">細自動鉛筆芯 (0.5mm²)</button>
+      <button type="button" class="mat-btn" data-mat="copper">銅迴紋針 (良導體)</button>
+      <button type="button" class="mat-btn" data-mat="aluminum">鋁箔條 (良導體)</button>
+      <button type="button" class="mat-btn" data-mat="rubber">橡皮筋 (絕緣體)</button>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:12.5px; font-weight:800; color:#444;">2. 鱷魚夾接入位置（長度）：</span>
+      <button type="button" class="secondary" data-pos="2">夾在「甲」處 (短 2.0 cm)</button>
+      <button type="button" class="secondary" data-pos="6">夾在「乙」處 (中 6.0 cm)</button>
+      <button type="button" class="secondary" data-pos="11">夾在「丙」處 (長 11.0 cm)</button>
+      <div class="toolbar-sep"></div>
+      <button type="button" id="btn-switch" class="primary">開關：通路 (點擊切換)</button>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="board" width="900" height="540" aria-label="筆芯調光開關實驗工作台"></canvas>
+    </div>
+
+    <div class="hint-bar">
+      <span>操作提示：直接用滑鼠或手指在畫布下方的待測物上<strong>左右拖曳紅色鱷魚夾</strong>，即可連續調整燈泡亮度（如同檯燈調光旋鈕）！</span>
+      <span>比較看看：同樣夾在末端「丙（11 cm）」，粗工程筆芯與細自動鉛筆芯誰比較亮？</span>
+    </div>
+  </section>
+
+  <aside class="side-stack">
+    <div class="panel">
+      <h2>導體內部微觀碰撞放大鏡</h2>
+      <div class="meter-box">
+        <canvas id="dial" width="320" height="210" aria-label="電子與原子碰撞微觀視圖"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>即時電阻、電流與亮度觀測</h2>
+      <ul class="status-list" id="status-list"></ul>
+    </div>
+
+    <div class="panel inquiry-box">
+      <h2>課本探索活動任務</h2>
+      <ul>
+        <li><strong>步驟 1（長度影響）</strong>：選「粗工程筆芯」，將鱷魚夾依序移至<strong>甲（2cm）→ 乙（6cm）→ 丙（11cm）</strong>，觀察電阻與燈泡亮度如何變化？</li>
+        <li><strong>步驟 2（截面積影響）</strong>：將鱷魚夾固定在末端<strong>丙（11cm）</strong>，切換「粗工程筆芯」與「細自動鉛筆芯」，比較兩者電流與亮度。</li>
+        <li><strong>步驟 3（材質影響）</strong>：改換成「銅迴紋針」、「鋁箔條」與「橡皮筋」，觀察良導體與絕緣體的差異。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const W = 900, H = 540;
+  const MATERIALS = {
+    thickLead: { name: '粗工程筆芯（石墨）', area: 2.0, rPerCm: 1.0, barH: 22, color: '#374151', highlight: '#6b7280', insulator: false },
+    thinLead:  { name: '細自動鉛筆芯（石墨）', area: 0.5, rPerCm: 4.0, barH: 8,  color: '#1f2937', highlight: '#4b5563', insulator: false },
+    copper:    { name: '銅製迴紋針（金屬）', area: 1.5, rPerCm: 0.015, barH: 14, color: '#b45309', highlight: '#f59e0b', insulator: false },
+    aluminum:  { name: '鋁箔紙條（金屬）',   area: 1.5, rPerCm: 0.03,  barH: 14, color: '#94a3b8', highlight: '#e2e8f0', insulator: false },
+    rubber:    { name: '橡皮筋（絕緣體）',   area: 2.0, rPerCm: 1e7,   barH: 16, color: '#d97706', highlight: '#fcd34d', insulator: true }
+  };
+
+  const state = {
+    matKey: 'thickLead',
+    lengthCm: 6.0, // 1.0 to 12.0 cm
+    closed: true,
+    draggingClip: false,
+    animPhase: 0,
+    electrons: Array.from({ length: 12 }, (_, i) => ({
+      x: 25 + (i % 6) * 46,
+      y: 65 + (i < 6 ? -14 : 14),
+      flash: 0
+    }))
+  };
+
+  // Bar geometry on board
+  const BAR_X0 = 250; // 0 cm fixed left clip
+  const PX_PER_CM = 38; // 12 cm = 456 px -> ends at x = 706
+  const BAR_Y = 415;
+
+  function calcPhysics() {
+    const mat = MATERIALS[state.matKey];
+    const rSample = mat.insulator ? Infinity : mat.rPerCm * state.lengthCm;
+    const rBulb = 5.0; // standard 5 ohm indicator bulb
+    const vBat = 3.0;  // 2 series cells = 3.0 V
+    const iAmp = (!state.closed || mat.insulator) ? 0 : (vBat / (rBulb + rSample));
+    const iMA = iAmp * 1000;
+    const relBright = iAmp / (vBat / rBulb); // 0 to 1.0
+    return { mat, rSample, rBulb, vBat, iAmp, iMA, relBright };
+  }
+
+  const board = document.getElementById('board');
+  const dial = document.getElementById('dial');
+  const bCtx = board.getContext('2d');
+  const dCtx = dial.getContext('2d');
+
+  function syncDpr() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    board.width = W * dpr; board.height = H * dpr;
+    bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dial.width = 320 * dpr; dial.height = 210 * dpr;
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  syncDpr();
+  window.addEventListener('resize', () => { syncDpr(); renderAll(); });
+
+  function drawBoard() {
+    bCtx.clearRect(0, 0, W, H);
+    const p = calcPhysics();
+    const clipX = BAR_X0 + state.lengthCm * PX_PER_CM;
+
+    // Subtle lab bench background
+    bCtx.fillStyle = '#fcfbf9';
+    bCtx.fillRect(0, 0, W, H);
+
+    // Top main circuit loop:
+    // Battery pack at left-middle (120, 250), Bulb at top-center (450, 120), Milliammeter at right-top (730, 210), Switch at left-top (210, 120)
+    bCtx.strokeStyle = '#1f2937';
+    bCtx.lineWidth = 4.5;
+    bCtx.lineCap = 'round';
+    bCtx.lineJoin = 'round';
+
+    // Wire paths
+    bCtx.beginPath();
+    // Battery (-) at (110, 290) -> down to left fixed clip at (BAR_X0, BAR_Y)
+    bCtx.moveTo(110, 290);
+    bCtx.lineTo(110, BAR_Y);
+    bCtx.lineTo(BAR_X0, BAR_Y);
+    // Battery (+) at (110, 200) -> up to (110, 120) -> switch (180..240, 120) -> bulb (420..480, 120) -> right to (740, 120) -> down to ammeter (740, 210..270)
+    bCtx.moveTo(110, 200);
+    bCtx.lineTo(110, 120);
+    bCtx.lineTo(185, 120);
+    bCtx.moveTo(245, 120);
+    bCtx.lineTo(418, 120);
+    bCtx.moveTo(482, 120);
+    bCtx.lineTo(740, 120);
+    bCtx.lineTo(740, 208);
+    bCtx.stroke();
+
+    // Flexible red jumper wire from ammeter bottom (740, 272) to movable alligator clip (clipX, BAR_Y - 26)
+    bCtx.save();
+    bCtx.strokeStyle = '#dc2626';
+    bCtx.lineWidth = 4.5;
+    bCtx.beginPath();
+    bCtx.moveTo(740, 272);
+    bCtx.bezierCurveTo(740, 355, clipX + 45, 325, clipX, BAR_Y - 26);
+    bCtx.stroke();
+    bCtx.restore();
+
+    // Animated electron dots along active loop when current > 0
+    if (p.iAmp > 0.005) {
+      const spd = Math.min(2.8, Math.max(0.25, p.iAmp * 3.8));
+      const drawDotsOnSeg = (x1, y1, x2, y2, count) => {
+        for (let k = 0; k < count; k++) {
+          const t = (((state.animPhase * spd) + k / count) % 1 + 1) % 1;
+          bCtx.fillStyle = '#2563eb';
+          bCtx.beginPath();
+          bCtx.arc(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, 4, 0, Math.PI * 2);
+          bCtx.fill();
+        }
+      };
+      // Electrons go from Battery (-) -> fixed clip -> through bar to clipX -> up to ammeter -> top wire leftwards to bulb -> switch -> Battery (+)
+      drawDotsOnSeg(110, 290, 110, BAR_Y, 2);
+      drawDotsOnSeg(110, BAR_Y, BAR_X0, BAR_Y, 2);
+      drawDotsOnSeg(clipX, BAR_Y - 26, 740, 272, 3);
+      drawDotsOnSeg(740, 208, 740, 120, 2);
+      drawDotsOnSeg(740, 120, 482, 120, 4);
+      drawDotsOnSeg(418, 120, 245, 120, 3);
+      drawDotsOnSeg(185, 120, 110, 120, 2);
+      drawDotsOnSeg(110, 120, 110, 200, 2);
+    }
+
+    // Draw 3.0V Battery Pack at (110, 245)
+    bCtx.save();
+    bCtx.fillStyle = '#f1f5f9';
+    bCtx.strokeStyle = '#94a3b8';
+    bCtx.lineWidth = 1.5;
+    bCtx.beginPath(); bCtx.roundRect(62, 192, 96, 106, 10); bCtx.fill(); bCtx.stroke();
+    // 2 series cells (+ top, - bottom)
+    const drawCell = (cy) => {
+      bCtx.strokeStyle = '#dc2626'; bCtx.lineWidth = 3.2;
+      bCtx.beginPath(); bCtx.moveTo(86, cy - 8); bCtx.lineTo(134, cy - 8); bCtx.stroke();
+      bCtx.strokeStyle = '#1d4ed8'; bCtx.lineWidth = 5.5;
+      bCtx.beginPath(); bCtx.moveTo(96, cy + 6); bCtx.lineTo(124, cy + 6); bCtx.stroke();
+    };
+    drawCell(222);
+    bCtx.strokeStyle = '#111'; bCtx.lineWidth = 3.5;
+    bCtx.beginPath(); bCtx.moveTo(110, 200); bCtx.lineTo(110, 214); bCtx.moveTo(110, 228); bCtx.lineTo(110, 256); bCtx.moveTo(110, 270); bCtx.lineTo(110, 290); bCtx.stroke();
+    drawCell(264);
+    bCtx.fillStyle = '#dc2626'; bCtx.font = '800 15px sans-serif'; bCtx.fillText('＋', 138, 212);
+    bCtx.fillStyle = '#1d4ed8'; bCtx.fillText('−', 138, 288);
+    bCtx.fillStyle = '#334155'; bCtx.font = '800 13px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'center'; bCtx.fillText('3.0 V 電池組', 110, 316);
+    bCtx.restore();
+
+    // Draw Switch at (185..245, 120)
+    bCtx.save();
+    bCtx.strokeStyle = state.closed ? '#15803d' : '#d35230';
+    bCtx.lineWidth = 4.5;
+    bCtx.beginPath();
+    bCtx.moveTo(185, 120);
+    if (state.closed) bCtx.lineTo(245, 120);
+    else bCtx.lineTo(238, 92);
+    bCtx.stroke();
+    bCtx.fillStyle = '#111';
+    bCtx.beginPath(); bCtx.arc(185, 120, 5, 0, Math.PI * 2); bCtx.arc(245, 120, 5, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = state.closed ? '#15803d' : '#d35230';
+    bCtx.font = '800 13.5px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'center';
+    bCtx.fillText(state.closed ? '開關 (通路)' : '開關 (斷路)', 215, 148);
+    bCtx.restore();
+
+    // Draw Indicator Bulb at (450, 120)
+    bCtx.save();
+    if (p.relBright > 0.01) {
+      const rad = 36 + p.relBright * 48;
+      const grad = bCtx.createRadialGradient(450, 120, 6, 450, 120, rad);
+      grad.addColorStop(0, `rgba(253, 224, 71, ${Math.min(0.96, 0.35 + p.relBright * 0.65)})`);
+      grad.addColorStop(0.55, `rgba(250, 204, 21, ${p.relBright * 0.35})`);
+      grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      bCtx.fillStyle = grad;
+      bCtx.beginPath(); bCtx.arc(450, 120, rad, 0, Math.PI * 2); bCtx.fill();
+    }
+    bCtx.fillStyle = p.relBright > 0.01 ? '#fef9c3' : '#ffffff';
+    bCtx.strokeStyle = p.relBright > 0.01 ? '#ca8a04' : '#111111';
+    bCtx.lineWidth = 3.2;
+    bCtx.beginPath(); bCtx.arc(450, 120, 32, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+    bCtx.strokeStyle = p.relBright > 0.01 ? '#b45309' : '#475569';
+    bCtx.lineWidth = 2.6;
+    bCtx.beginPath();
+    bCtx.moveTo(418, 120); bCtx.lineTo(434, 120);
+    bCtx.bezierCurveTo(434, 100, 452, 100, 447, 120);
+    bCtx.bezierCurveTo(443, 132, 457, 132, 453, 120);
+    bCtx.bezierCurveTo(448, 100, 466, 100, 466, 120);
+    bCtx.lineTo(482, 120);
+    bCtx.stroke();
+    bCtx.fillStyle = '#111';
+    bCtx.font = '800 15px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'center';
+    const brightLabel = p.relBright === 0 ? '熄滅 (0%)' : `亮度 ${Math.round(p.relBright * 100)}%`;
+    bCtx.fillText(`小燈泡（${brightLabel}）`, 450, 72);
+    bCtx.restore();
+
+    // Draw Milliammeter at (740, 240)
+    bCtx.save();
+    bCtx.fillStyle = '#ffe4e6';
+    bCtx.strokeStyle = '#e11d48';
+    bCtx.lineWidth = 3;
+    bCtx.beginPath(); bCtx.arc(740, 240, 32, 0, Math.PI * 2); bCtx.fill(); bCtx.stroke();
+    bCtx.fillStyle = '#111';
+    bCtx.font = '800 17px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+    bCtx.fillText('mA', 740, 233);
+    bCtx.fillStyle = '#be123c';
+    bCtx.font = '800 13px "Microsoft JhengHei", sans-serif';
+    bCtx.fillText(`${p.iMA.toFixed(0)} mA`, 740, 253);
+    bCtx.restore();
+
+    // Ruler & Test Material Bed at bottom (BAR_X0 to BAR_X0 + 12 * PX_PER_CM)
+    const barTotalW = 12 * PX_PER_CM;
+    bCtx.save();
+    bCtx.fillStyle = '#f8fafc';
+    bCtx.strokeStyle = '#cbd5e1';
+    bCtx.lineWidth = 1.8;
+    bCtx.beginPath();
+    bCtx.roundRect(BAR_X0 - 24, BAR_Y - 52, barTotalW + 58, 126, 14);
+    bCtx.fill(); bCtx.stroke();
+
+    // Ruler ticks 0 to 12 cm
+    for (let cm = 0; cm <= 12; cm++) {
+      const tx = BAR_X0 + cm * PX_PER_CM;
+      bCtx.strokeStyle = '#94a3b8';
+      bCtx.lineWidth = cm % 2 === 0 ? 2 : 1.2;
+      bCtx.beginPath();
+      bCtx.moveTo(tx, BAR_Y + 26);
+      bCtx.lineTo(tx, BAR_Y + (cm % 2 === 0 ? 38 : 33));
+      bCtx.stroke();
+      if (cm % 2 === 0) {
+        bCtx.fillStyle = '#475569';
+        bCtx.font = '700 12px sans-serif';
+        bCtx.textAlign = 'center';
+        bCtx.fillText(`${cm}cm`, tx, BAR_Y + 52);
+      }
+    }
+
+    // Textbook markers 甲(2cm), 乙(6cm), 丙(11cm)
+    const marks = [[2, '甲'], [6, '乙'], [11, '丙']];
+    for (const [mcm, mlabel] of marks) {
+      const mx = BAR_X0 + mcm * PX_PER_CM;
+      bCtx.fillStyle = '#d35230';
+      bCtx.font = '800 16px "Microsoft JhengHei", sans-serif';
+      bCtx.textAlign = 'center';
+      bCtx.fillText(`▲ ${mlabel}`, mx, BAR_Y + 70);
+    }
+
+    // Draw the physical test rod (total 12 cm)
+    const bh = p.mat.barH;
+    bCtx.fillStyle = p.mat.color;
+    bCtx.beginPath();
+    bCtx.roundRect(BAR_X0, BAR_Y - bh / 2, barTotalW, bh, bh / 3);
+    bCtx.fill();
+    // Active current-carrying portion highlight (from BAR_X0 to clipX)
+    if (state.closed && !p.mat.insulator) {
+      bCtx.strokeStyle = '#f59e0b';
+      bCtx.lineWidth = 2.6;
+      bCtx.beginPath();
+      bCtx.roundRect(BAR_X0, BAR_Y - bh / 2 - 2, clipX - BAR_X0, bh + 4, bh / 3);
+      bCtx.stroke();
+    }
+
+    // Fixed Left Black Alligator Clip at BAR_X0
+    bCtx.fillStyle = '#1f2937';
+    bCtx.beginPath();
+    bCtx.moveTo(BAR_X0, BAR_Y);
+    bCtx.lineTo(BAR_X0 - 14, BAR_Y - 26);
+    bCtx.lineTo(BAR_X0 + 10, BAR_Y - 26);
+    bCtx.closePath();
+    bCtx.fill();
+
+    // Movable Right Red Alligator Clip at clipX (draggable!)
+    bCtx.fillStyle = '#dc2626';
+    bCtx.strokeStyle = '#991b1b';
+    bCtx.lineWidth = 2;
+    bCtx.beginPath();
+    bCtx.moveTo(clipX, BAR_Y - bh / 2);
+    bCtx.lineTo(clipX - 15, BAR_Y - 34);
+    bCtx.lineTo(clipX + 15, BAR_Y - 34);
+    bCtx.closePath();
+    bCtx.fill(); bCtx.stroke();
+
+    // Drag handle pill above clip
+    bCtx.fillStyle = '#dc2626';
+    bCtx.beginPath();
+    bCtx.roundRect(clipX - 44, BAR_Y - 62, 88, 24, 99);
+    bCtx.fill();
+    bCtx.fillStyle = '#fff';
+    bCtx.font = '800 12.5px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'center'; bCtx.textBaseline = 'middle';
+    bCtx.fillText(`◀ 拖曳 ${state.lengthCm.toFixed(1)}cm ▶`, clipX, BAR_Y - 50);
+
+    // Material title label
+    bCtx.fillStyle = '#111';
+    bCtx.font = '800 15px "Microsoft JhengHei", sans-serif';
+    bCtx.textAlign = 'left';
+    bCtx.fillText(`目前待測物：${p.mat.name}（截面積 ${p.mat.area.toFixed(1)} mm²）`, BAR_X0, BAR_Y - 72);
+    bCtx.restore();
+  }
+
+  function drawDial() {
+    dCtx.clearRect(0, 0, 320, 210);
+    const p = calcPhysics();
+
+    dCtx.fillStyle = '#334155';
+    dCtx.font = '800 12.5px "Microsoft JhengHei", sans-serif';
+    dCtx.textAlign = 'center';
+    const sub = p.mat.insulator ? '絕緣體：缺乏自由電子，電流無法導通' : `接入長度 ${state.lengthCm.toFixed(1)} cm ｜ 通道粗細 ${p.mat.area.toFixed(1)} mm²`;
+    dCtx.fillText(sub, 160, 18);
+
+    // Tube height reflects cross-sectional area!
+    const tubeH = p.mat.area <= 0.6 ? 52 : 96;
+    const tubeY = 92 - tubeH / 2;
+    const tubeW = 120 + (state.lengthCm / 12) * 168; // visually reflects length!
+    const tubeX = 160 - tubeW / 2;
+
+    dCtx.fillStyle = p.mat.insulator ? '#fef3c7' : '#e2e8f0';
+    dCtx.strokeStyle = p.mat.insulator ? '#d97706' : '#475569';
+    dCtx.lineWidth = 2.5;
+    dCtx.beginPath();
+    dCtx.roundRect(tubeX, tubeY, tubeW, tubeH, 12);
+    dCtx.fill(); dCtx.stroke();
+
+    // Atomic lattice ions inside conductor
+    const cols = Math.max(3, Math.round(state.lengthCm / 2) + 2);
+    const rows = p.mat.area <= 0.6 ? 1 : 2;
+    const atoms = [];
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const ax = tubeX + ((c + 0.5) / cols) * tubeW;
+        const ay = tubeY + ((r + 0.5) / rows) * tubeH;
+        atoms.push([ax, ay]);
+        dCtx.fillStyle = '#94a3b8';
+        dCtx.beginPath(); dCtx.arc(ax, ay, 8.5, 0, Math.PI * 2); dCtx.fill();
+        dCtx.fillStyle = '#fff'; dCtx.font = '800 11px sans-serif';
+        dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+        dCtx.fillText('+', ax, ay + 0.5);
+      }
+    }
+
+    // Free electrons (none if rubber insulator)
+    if (!p.mat.insulator) {
+      for (const e of state.electrons) {
+        const ex = tubeX + 10 + ((e.x % 260) / 260) * (tubeW - 20);
+        const ey = tubeY + 12 + ((e.y % 80) / 80) * (tubeH - 24);
+        if (e.flash > 0) {
+          dCtx.fillStyle = 'rgba(249, 115, 22, 0.45)';
+          dCtx.beginPath(); dCtx.arc(ex, ey, 12, 0, Math.PI * 2); dCtx.fill();
+        }
+        dCtx.fillStyle = '#2563eb';
+        dCtx.beginPath(); dCtx.arc(ex, ey, 6.5, 0, Math.PI * 2); dCtx.fill();
+      }
+    } else {
+      dCtx.fillStyle = '#b45309';
+      dCtx.font = '800 13px "Microsoft JhengHei", sans-serif';
+      dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+      dCtx.fillText('無自由移動電荷（電阻極大）', 160, 92);
+    }
+
+    // Bottom numeric summary box
+    dCtx.fillStyle = '#f1f5f9';
+    dCtx.strokeStyle = '#cbd5e1';
+    dCtx.lineWidth = 1.2;
+    dCtx.beginPath(); dCtx.roundRect(14, 156, 292, 44, 8); dCtx.fill(); dCtx.stroke();
+    dCtx.fillStyle = '#111';
+    dCtx.font = '800 12.5px "Microsoft JhengHei", sans-serif';
+    dCtx.textAlign = 'center'; dCtx.textBaseline = 'middle';
+    const rTxt = p.mat.insulator ? '∞ (絕緣體)' : `${p.rSample.toFixed(2)} Ω`;
+    dCtx.fillText(`待測物電阻 R ＝ ${rTxt}`, 160, 170);
+    dCtx.fillStyle = '#d35230';
+    dCtx.fillText(`電路總電流 I ＝ ${p.iMA.toFixed(0)} mA（${p.iAmp.toFixed(2)} A）`, 160, 189);
+  }
+
+  function renderStatus() {
+    const ul = document.getElementById('status-list');
+    const p = calcPhysics();
+    const items = [];
+    if (!state.closed) {
+      items.push({ cls: 'warn', text: '目前開關為「斷路」，電流為 0 mA，但待測物本身的電阻值依然存在！' });
+    } else if (p.mat.insulator) {
+      items.push({ cls: 'warn', text: '橡皮筋是電的「絕緣體」，電阻極大，幾乎沒有電流通過，燈泡不亮。' });
+    } else {
+      items.push({ cls: 'info', text: `待測物電阻：${p.rSample.toFixed(2)} Ω（長度 ${state.lengthCm.toFixed(1)} cm、截面積 ${p.mat.area.toFixed(1)} mm²）` });
+      items.push({ cls: 'ok', text: `流經燈泡電流：${p.iMA.toFixed(0)} mA ｜ 燈泡相對亮度：${Math.round(p.relBright * 100)}%` });
+      if (state.matKey === 'thinLead') {
+        items.push({ cls: 'warn', text: '截面積變小（筆芯變細）：通道變窄阻礙增加，電阻變為粗筆芯的 4 倍，燈泡明顯變暗！' });
+      } else if (state.matKey === 'copper' || state.matKey === 'aluminum') {
+        items.push({ cls: 'ok', text: '金屬良導體：電阻極小，電流幾乎不受阻礙，燈泡接近 100% 最亮！' });
+      }
+    }
+    ul.innerHTML = items.map(i => `<li class="${i.cls}">${i.text}</li>`).join('');
+  }
+
+  function renderAll() {
+    renderStatus();
+    drawBoard();
+    drawDial();
+  }
+
+  // Pointer drag for alligator clip & switch click
+  function getCanvasXY(ev) {
+    const r = board.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) * (W / r.width),
+      y: (ev.clientY - r.top) * (H / r.height)
+    };
+  }
+
+  board.addEventListener('pointerdown', (ev) => {
+    const { x, y } = getCanvasXY(ev);
+    // Check switch click around (215, 120)
+    if (Math.hypot(x - 215, y - 120) < 38) {
+      state.closed = !state.closed;
+      updateSwitchBtn();
+      renderAll();
+      return;
+    }
+    // Check bar / clip region
+    if (y >= BAR_Y - 80 && y <= BAR_Y + 75 && x >= BAR_X0 - 20 && x <= BAR_X0 + 12 * PX_PER_CM + 30) {
+      state.draggingClip = true;
+      state.lengthCm = Math.max(0.5, Math.min(12.0, (x - BAR_X0) / PX_PER_CM));
+      board.setPointerCapture(ev.pointerId);
+      renderAll();
+    }
+  });
+
+  board.addEventListener('pointermove', (ev) => {
+    if (!state.draggingClip) return;
+    const { x } = getCanvasXY(ev);
+    state.lengthCm = Math.max(0.5, Math.min(12.0, (x - BAR_X0) / PX_PER_CM));
+    renderAll();
+  });
+
+  board.addEventListener('pointerup', () => { state.draggingClip = false; });
+
+  document.querySelectorAll('.mat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.matKey = btn.dataset.mat;
+      document.querySelectorAll('.mat-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('[data-pos]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lengthCm = Number(btn.dataset.pos);
+      renderAll();
+    });
+  });
+
+  function updateSwitchBtn() {
+    const btn = document.getElementById('btn-switch');
+    btn.textContent = state.closed ? '開關：通路 (點擊切斷)' : '開關：斷路 (點擊接通)';
+    btn.classList.toggle('primary', state.closed);
+  }
+  document.getElementById('btn-switch').addEventListener('click', () => {
+    state.closed = !state.closed;
+    updateSwitchBtn();
+    renderAll();
+  });
+
+  renderAll();
+
+  function tick() {
+    state.animPhase = (state.animPhase + 0.014) % 1000;
+    const p = calcPhysics();
+    if (p.iAmp > 0.005) {
+      const drift = Math.max(0.45, p.iAmp * 5.2);
+      const hitProb = Math.min(0.18, 0.015 + p.rSample * 0.004);
+      for (const e of state.electrons) {
+        e.x = (e.x + drift) % 260;
+        if (Math.random() < hitProb) {
+          e.flash = 6;
+          e.y = Math.max(10, Math.min(75, e.y + (Math.random() - 0.5) * 18));
+        } else if (e.flash > 0) {
+          e.flash--;
+        }
+      }
+    }
+    drawBoard();
+    drawDial();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

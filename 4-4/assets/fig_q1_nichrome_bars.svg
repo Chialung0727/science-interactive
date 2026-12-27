@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 430" font-family="Microsoft JhengHei, PingFang TC, Noto Sans TC, sans-serif">
+  <rect width="580" height="430" rx="14" fill="#ffffff"/>
+  <text x="290" y="38" text-anchor="middle" font-size="20" font-weight="800" fill="#111111">同材質鎳鉻合金電阻：甲、乙、丙尺寸比較</text>
+
+  <!-- Bar 甲: L = 5 cm (width 280), A = 1.0 cm² (height 54) -->
+  <rect x="28" y="62" width="524" height="104" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="64" y="120" text-anchor="middle" font-size="24" font-weight="800" fill="#111111">甲</text>
+  <rect x="118" y="87" width="270" height="54" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2.6"/>
+  <ellipse cx="388" cy="114" rx="12" ry="27" fill="#94a3b8" stroke="#334155" stroke-width="2.6"/>
+  <line x1="118" y1="74" x2="388" y2="74" stroke="#d35230" stroke-width="2.2"/>
+  <line x1="118" y1="68" x2="118" y2="80" stroke="#d35230" stroke-width="2.2"/>
+  <line x1="388" y1="68" x2="388" y2="80" stroke="#d35230" stroke-width="2.2"/>
+  <text x="253" y="70" text-anchor="middle" font-size="15" font-weight="800" fill="#d35230">長度 L ＝ 5 cm</text>
+  <text x="472" y="119" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">截面積 1.0 cm²</text>
+
+  <!-- Bar 乙: L = 2.5 cm (width 135), A = 1.0 cm² (height 54) -->
+  <rect x="28" y="180" width="524" height="104" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="64" y="238" text-anchor="middle" font-size="24" font-weight="800" fill="#111111">乙</text>
+  <rect x="118" y="205" width="135" height="54" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2.6"/>
+  <ellipse cx="253" cy="232" rx="12" ry="27" fill="#94a3b8" stroke="#334155" stroke-width="2.6"/>
+  <line x1="118" y1="192" x2="253" y2="192" stroke="#15803d" stroke-width="2.2"/>
+  <line x1="118" y1="186" x2="118" y2="198" stroke="#15803d" stroke-width="2.2"/>
+  <line x1="253" y1="186" x2="253" y2="198" stroke="#15803d" stroke-width="2.2"/>
+  <text x="186" y="188" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">長度 L ＝ 2.5 cm</text>
+  <text x="472" y="237" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">截面積 1.0 cm²</text>
+
+  <!-- Bar 丙: L = 5 cm (width 270), A = 0.5 cm² (height 28) -->
+  <rect x="28" y="298" width="524" height="104" rx="12" fill="#fdf2ee" stroke="#d35230" stroke-width="1.8"/>
+  <text x="64" y="356" text-anchor="middle" font-size="24" font-weight="800" fill="#d35230">丙</text>
+  <rect x="118" y="336" width="270" height="28" rx="4" fill="#cbd5e1" stroke="#334155" stroke-width="2.6"/>
+  <ellipse cx="388" cy="350" rx="8" ry="14" fill="#94a3b8" stroke="#334155" stroke-width="2.6"/>
+  <line x1="118" y1="320" x2="388" y2="320" stroke="#d35230" stroke-width="2.2"/>
+  <line x1="118" y1="314" x2="118" y2="326" stroke="#d35230" stroke-width="2.2"/>
+  <line x1="388" y1="314" x2="388" y2="326" stroke="#d35230" stroke-width="2.2"/>
+  <text x="253" y="315" text-anchor="middle" font-size="15" font-weight="800" fill="#d35230">長度 L ＝ 5 cm</text>
+  <text x="472" y="355" text-anchor="middle" font-size="16" font-weight="800" fill="#d35230">截面積 0.5 cm²</text>
+</svg>
